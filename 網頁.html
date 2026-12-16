@@ -1,0 +1,2061 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>家家藝術外燴團隊｜辦桌一桌菜色與冷凍宅配雙模式系統</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bando: {
+              red: '#A81C24',
+              darkRed: '#761118',
+              deepRed: '#4B090E',
+              gold: '#C59B27',
+              lightGold: '#E8C568',
+              canvas: '#FBF8F3',
+              paper: '#F6F0E6',
+              ink: '#2A1A14',
+              muted: '#6E5A50',
+              jade: '#1E6B52',
+              frost: '#1D5B79'
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+            serif: ['"Noto Serif TC"', 'serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+ 
+</head>
+<body class="font-sans antialiased selection:bg-bando-red selection:text-white pb-28">
+
+  <!-- 頂部辦桌棚架與品牌橫幅 -->
+  <header class="relative overflow-hidden bg-gradient-to-b from-bando-deepRed via-bando-red to-bando-darkRed text-amber-50">
+    <div class="h-3.5 w-full bando-awning-soft"></div>
+
+    <!-- 左側燈籠 + 無外框放大 Logo 按鈕（點擊跳轉後台登入） -->
+    <div class="absolute top-4 sm:top-5 left-3 sm:left-8 z-10 flex items-center gap-3 sm:gap-4">
+      <div class="hidden md:block lantern-sway pointer-events-none opacity-85 shrink-0"></div>
+
+      <button
+        type="button"
+        onclick="switchTab('admin_login')"
+        aria-label="前往後台登入"
+        class="w-24 h-24 sm:w-32 sm:h-32 overflow-hidden cursor-pointer shrink-0"
+      >
+        <img src="logo.png" alt="家家藝術外燴團隊 Logo" class="w-full h-full object-contain" />
+      </button>
+    </div>
+
+    <!-- 右側燈籠 -->
+    <div class="hidden md:block absolute top-6 right-10 lantern-sway pointer-events-none opacity-85">
+      <svg width="42" height="68" viewBox="0 0 60 95" fill="none">
+        <line x1="30" y1="0" x2="30" y2="14" stroke="#E8C568" stroke-width="2"/>
+        <rect x="21" y="13" width="18" height="5" rx="2" fill="#E8C568"/>
+        <ellipse cx="30" cy="42" rx="20" ry="24" fill="#A81C24" stroke="#E8C568" stroke-width="1.8"/>
+        <rect x="22" y="66" width="16" height="4.5" rx="1.5" fill="#E8C568"/>
+        <line x1="30" y1="70" x2="30" y2="88" stroke="#E8C568" stroke-width="1.8"/>
+        <text x="30" y="47" text-anchor="middle" fill="#FDE68A" font-family="Noto Serif TC, serif" font-weight="900" font-size="15">宴</text>
+      </svg>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-28 sm:px-44 pt-5 pb-6 text-center">
+      <p class="text-xs sm:text-sm tracking-widest text-amber-200/90 font-medium mb-1.5">
+        古早味手路菜・現場辦桌與急速冷凍宅配
+      </p>
+      <h1 class="font-serif text-2xl sm:text-4xl font-black tracking-wider text-white cursor-pointer" onclick="switchTab('customer_info')">
+        家家藝術外燴團隊
+      </h1>
+
+      <!-- 雙模式切換器：訂購一桌菜色 vs 冷凍宅配服務 -->
+      <div class="mt-4 inline-flex items-center p-1 rounded-2xl bg-bando-deepRed/90 border border-bando-lightGold/50 shadow-inner">
+        <button type="button" id="mode-btn-banquet" onclick="switchServiceMode('banquet')"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-serif font-bold transition flex items-center gap-1.5 whitespace-nowrap">
+          <span>🍽️</span>
+          <span>訂購一桌菜色</span>
+        </button>
+        <button type="button" id="mode-btn-frozen" onclick="switchServiceMode('frozen')"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-serif font-bold transition flex items-center gap-1.5 whitespace-nowrap">
+          <span>🧊</span>
+          <span>冷凍宅配服務</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 頂部固定導覽列（瀏海） -->
+  <nav class="sticky top-0 z-40 bg-bando-canvas/95 backdrop-blur-md border-b border-bando-gold/30">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+      <div id="main-tab-bar" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar flex-1"></div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="generateOrderModal()"
+          class="px-3.5 py-2 rounded-xl bg-bando-red hover:bg-bando-darkRed text-white text-xs sm:text-sm font-bold transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
+          <span>📜</span>
+          <span id="nav-progress-text">確認單</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 主視圖渲染區 -->
+  <main id="app-view-container" class="max-w-7xl mx-auto px-4 sm:px-6 mt-7"></main>
+
+  <!-- 右下角精簡狀態列 -->
+  <div class="fixed bottom-4 right-4 z-40 max-w-[calc(100vw-2rem)]">
+    <button type="button" onclick="generateOrderModal()"
+      class="flex items-center gap-3 bg-bando-deepRed hover:bg-bando-red text-white pl-4 pr-3 py-2.5 rounded-full shadow-xl border border-bando-lightGold/70 transition active:scale-95 whitespace-nowrap">
+      <div class="text-left leading-tight">
+        <div class="text-[11px] text-amber-200 font-medium" id="floating-progress-count">模式狀態</div>
+        <div class="font-serif font-bold text-sm sm:text-base text-white mt-0.5" id="floating-progress-total">預估總額 $0</div>
+      </div>
+      <span class="px-3 py-1 rounded-full bg-bando-lightGold text-bando-ink font-serif font-bold text-xs shrink-0">
+        檢視明細
+      </span>
+    </button>
+  </div>
+
+  <!-- 確認單彈窗 -->
+  <div id="order-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto">
+    <div class="bg-bando-canvas w-full max-w-2xl rounded-3xl shadow-2xl border border-bando-gold/50 overflow-hidden my-auto" id="print-area">
+      <div class="h-3 w-full bando-awning-soft"></div>
+      <div class="bg-bando-red text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <h3 id="order-modal-title" class="font-serif text-xl font-black tracking-wide">阿水師總舖師團隊｜訂單確認單</h3>
+          <p id="order-modal-subtitle" class="text-xs text-amber-100/85">詳細資訊與金額試算</p>
+        </div>
+        <button type="button" id="close-modal-btn" class="no-print w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-base font-bold transition shrink-0">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5 max-h-[74vh] overflow-y-auto" id="modal-content-body"></div>
+
+      <div class="no-print bg-bando-paper border-t border-bando-gold/25 px-6 py-4 flex flex-wrap items-center justify-between gap-2.5">
+        <button type="button" onclick="submitOrderToBackend()"
+          class="flex-1 min-w-[170px] py-3 px-4 rounded-xl bg-bando-red hover:bg-bando-darkRed text-white font-bold text-sm transition flex items-center justify-center gap-2 whitespace-nowrap">
+          <span>🧧</span>
+          <span>送出預約給總舖師</span>
+        </button>
+        <button type="button" id="copy-line-text-btn"
+          class="flex-1 min-w-[160px] py-3 px-4 rounded-xl bg-bando-jade hover:bg-emerald-800 text-white font-bold text-sm transition flex items-center justify-center gap-2 whitespace-nowrap">
+          <span>📋</span>
+          <span>複製 LINE 文字</span>
+        </button>
+        <button type="button" onclick="window.print()"
+          class="py-3 px-4 rounded-xl bg-white hover:bg-amber-50 text-bando-ink border border-bando-gold/40 font-bold text-sm transition whitespace-nowrap">
+          <span>🖨️ 列印</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 輕量提示框 -->
+  <div id="toast-notification" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2 whitespace-nowrap">
+    <div class="bg-bando-ink/95 text-amber-100 border border-bando-gold/50 px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 text-xs sm:text-sm font-bold">
+      <span id="toast-icon">✅</span>
+      <span id="toast-message">已更新</span>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'ashui_bando_dual_mode_v6';
+    const ORDERS_STORAGE_KEY = 'ashui_bando_dual_orders_v1';
+    const HIGH_SCORE_KEY = 'ashui_bando_game_highscore_v1';
+
+    const MENU_CATEGORIES = [
+      {
+        id: 'appetizer_platter', step: '第1道', title: '錦繡冷盤', auspicious: '五福臨門・喜氣迎賓', icon: '🍖',
+        dishes: [
+          {
+            id: 'app_1', name: '古早味封肉筍乾大拼盤', shortName: '封肉筍乾拼盤',
+            photo: 'IMG_5003.jpg', badge: '主廚實拍', accent: '#A81C24', artSymbol: '🍖',
+            desc: '琥珀油亮古早味滷封肉搭配脆嫩筍乾與香菜提香，醬香濃郁、肥而不膩。',
+            dietary: '葷食', price: 1500
+          },
+          {
+            id: 'app_2', name: '龍蝦烏魚子富貴豪華雙拼', shortName: '龍蝦烏魚子',
+            photo: '', badge: '海味雙拼', accent: '#B45309', artSymbol: '🦞',
+            desc: '整尾鮮活龍蝦沙拉搭配厚切野生烏魚子、干貝唇與蜜汁黑豆，氣勢大方。',
+            dietary: '葷食（海鮮）', price: 2600
+          },
+          {
+            id: 'app_3', name: '翡翠松露百花素拼盤', shortName: '翡翠百花拼',
+            photo: '', badge: '清爽蔬食', accent: '#1E6B52', artSymbol: '🌿',
+            desc: '嚴選松露杏鮑菇、冰梅山藥卷、煙燻腐皮卷與蜜汁黑豆，清爽開胃。',
+            dietary: '全素可用', price: 1400
+          }
+        ]
+      },
+      {
+        id: 'seafood_soup', step: '第2道', title: '海鮮羹品', auspicious: '圓滿富足・湯濃情深', icon: '🍲',
+        dishes: [
+          {
+            id: 'soup_1', name: '古早味八寶海鮮羹', shortName: '八寶海鮮羹',
+            photo: '', badge: '扁魚高湯', accent: '#A81C24', artSymbol: '🍲',
+            desc: '以扁魚與蝦米熬製大骨高湯，加入蟹管肉、花枝、筍絲與香菇，淋紅醋絕配。',
+            dietary: '葷食（海鮮）', price: 1100
+          },
+          {
+            id: 'soup_2', name: '干貝蟹肉魚翅海鮮羹', shortName: '干貝海鮮羹',
+            photo: '', badge: '干貝蟹肉', accent: '#C59B27', artSymbol: '🦀',
+            desc: '加入北海道干貝絲與手剝沙公蟹肉，老母雞高湯慢煨，滑順鮮美。',
+            dietary: '葷食（海鮮）', price: 1600
+          },
+          {
+            id: 'soup_3', name: '金湯竹笙猴頭菇御膳羹', shortName: '竹笙猴頭菇羹',
+            photo: '', badge: '金湯素羹', accent: '#1E6B52', artSymbol: '🍄',
+            desc: '南瓜與紅蘿蔔熬出金黃高湯，搭配脆口竹笙、猴頭菇與時蔬。',
+            dietary: '全素可用', price: 1200
+          }
+        ]
+      },
+      {
+        id: 'fresh_fish', step: '第3道', title: '大海鮮魚', auspicious: '年年有餘・鴻運當頭', icon: '🐟',
+        dishes: [
+          {
+            id: 'fish_1', name: '樹子甘露清蒸活石斑', shortName: '清蒸活石斑',
+            photo: '', badge: '古法破布子', accent: '#1D5B79', artSymbol: '🐟',
+            desc: '當日現撈龍虎石斑魚，佐以古法醃破布子、蔥絲與魚露大火清蒸，肉質Q彈。',
+            dietary: '葷食（海鮮）', price: 1400
+          },
+          {
+            id: 'fish_2', name: '蒜蓉銀絲蒸波士頓龍蝦拼石斑', shortName: '龍蝦拼石斑',
+            photo: '', badge: '雙鮮合璧', accent: '#A81C24', artSymbol: '🦐',
+            desc: '波士頓龍蝦佐金銀蒜蓉寬冬粉，搭配清蒸石斑雙鮮合璧。',
+            dietary: '葷食（海鮮）', price: 2800
+          },
+          {
+            id: 'fish_3', name: '古早味五柳枝紅燒海上鮮', shortName: '五柳枝紅燒魚',
+            photo: '', badge: '五柳酸甜', accent: '#B45309', artSymbol: '🐠',
+            desc: '整尾海鱸魚炸至金黃酥脆，淋上香菇、筍絲、紅蘿蔔與木耳炒製的酸甜五柳羹汁。',
+            dietary: '葷食（海鮮）', price: 1500
+          }
+        ]
+      },
+      {
+        id: 'scallop_delicacy', step: '第4道', title: '珍味干貝', auspicious: '珠圓玉潤・富貴綿長', icon: '🐚',
+        dishes: [
+          {
+            id: 'scal_1', name: 'XO醬彩椒炒雙脆帶子', shortName: 'XO醬雙脆帶子',
+            photo: '', badge: '干貝XO醬', accent: '#A81C24', artSymbol: '🐚',
+            desc: '特大生食級干貝與鮮甜花枝片，搭配三色甜椒與自製干貝XO醬大火快炒。',
+            dietary: '葷食（海鮮）', price: 1300
+          },
+          {
+            id: 'scal_2', name: '金蒜銀絲蒸扇貝拼鮮蝦', shortName: '金蒜蒸扇貝',
+            photo: '', badge: '金銀蒜蓉', accent: '#1D5B79', artSymbol: '🦪',
+            desc: '半殼大扇貝與鮮白蝦鋪於吸飽高湯的寬冬粉上，淋上金銀蒜蓉清蒸。',
+            dietary: '葷食（海鮮）', price: 1600
+          },
+          {
+            id: 'scal_3', name: '翡翠白玉菌菇扒素帶子', shortName: '翡翠素帶子',
+            photo: '', badge: '松露白玉', accent: '#1E6B52', artSymbol: '🥦',
+            desc: '杏鮑菇厚切雕花製成素干貝，搭配翠綠西蘭花與松露白玉芡汁。',
+            dietary: '全素可用', price: 1100
+          }
+        ]
+      },
+      {
+        id: 'signature_dish', step: '第5道', title: '手路大菜', auspicious: '大富大貴・圓滿包福', icon: '🍖',
+        dishes: [
+          {
+            id: 'sig_1', name: '古法大封肉佐筍乾刈包', shortName: '大封肉刈包',
+            photo: '', badge: '虎皮老滷', accent: '#761118', artSymbol: '🐷',
+            desc: '國產溫體五花肉滷至琥珀油亮、軟嫩入味，搭配筍乾與手工白刈包。',
+            dietary: '葷食（豬肉）', price: 1300
+          },
+          {
+            id: 'sig_2', name: '虎掌烏參燴豬腳筋', shortName: '虎掌燴烏參',
+            photo: '', badge: '膠質海陸', accent: '#4B090E', artSymbol: '🖤',
+            desc: '膠質豐厚的豬蹄筋（虎掌）與黑玉烏參，以紅燒老滷汁慢火收汁。',
+            dietary: '葷食（海陸）', price: 2200
+          },
+          {
+            id: 'sig_3', name: '金華火腿干貝扒時蔬雙拼', shortName: '干貝扒雙蔬',
+            photo: '', badge: '濃白上湯', accent: '#C59B27', artSymbol: '🥬',
+            desc: '娃娃菜與翠綠西蘭花，淋上金華火腿與干貝熬煮的濃白上湯，清甜爽脆。',
+            dietary: '葷食', price: 1200
+          }
+        ]
+      },
+      {
+        id: 'herbal_chicken', step: '第6道', title: '藥膳全雞', auspicious: '起家興業・元氣滿滿', icon: '🐓',
+        dishes: [
+          {
+            id: 'chk_1', name: '古早味脆皮放山手扒全雞', shortName: '脆皮放山全雞',
+            photo: '', badge: '麥芽脆皮', accent: '#B45309', artSymbol: '🍗',
+            desc: '嚴選放山土全雞淋上麥芽醋水風乾烘烤，外皮金黃酥脆、肉汁飽滿。',
+            dietary: '葷食（雞肉）', price: 1100
+          },
+          {
+            id: 'chk_2', name: '人參紅棗燉烏骨全雞湯', shortName: '人參烏骨雞',
+            photo: '', badge: '人參滋補', accent: '#761118', artSymbol: '🐓',
+            desc: '放山烏骨全雞加入人參鬚、紅棗與枸杞慢燉，湯頭清甜回甘。',
+            dietary: '葷食（雞肉）', price: 1300
+          },
+          {
+            id: 'chk_3', name: '何首烏百菇養生御膳湯', shortName: '百菇養生湯',
+            photo: '', badge: '草本養生', accent: '#1E6B52', artSymbol: '🍵',
+            desc: '精選草本藥材與巴西蘑菇、茶樹菇、山藥與紅棗慢熬，甘醇溫補。',
+            dietary: '全素可用', price: 1100
+          }
+        ]
+      },
+      {
+        id: 'rice_staple', step: '第7道', title: '米糕主食', auspicious: '步步高升・家業興旺', icon: '🦀',
+        dishes: [
+          {
+            id: 'rice_1', name: '東港櫻花蝦蒲燒鰻米糕', shortName: '櫻花蝦米糕',
+            photo: '', badge: '櫻花蝦鰻', accent: '#B45309', artSymbol: '🍚',
+            desc: '黑麻油煸香老薑與香菇炒製長糯米糕，鋪滿東港櫻花蝦與蒲燒鰻片。',
+            dietary: '葷食（海鮮）', price: 1100
+          },
+          {
+            id: 'rice_2', name: '爆卵紅蟳櫻花蝦米糕', shortName: '紅蟳米糕',
+            photo: '', badge: '爆卵紅蟳', accent: '#A81C24', artSymbol: '🦀',
+            desc: '飽滿蟹黃大紅蟳清蒸於麻油糯米糕上，蟹膏精華滲入米粒。',
+            dietary: '葷食（螃蟹）', price: 1900
+          },
+          {
+            id: 'rice_3', name: '麻油猴頭菇蓮子素米糕', shortName: '麻油蓮子米糕',
+            photo: '', badge: '白河蓮子', accent: '#1E6B52', artSymbol: '🌾',
+            desc: '黑麻油煸老薑片，拌入白河蓮子、新社冬菇、栗子與素料，竹籠炊蒸。',
+            dietary: '全素可用', price: 1000
+          }
+        ]
+      },
+      {
+        id: 'stew_pot', step: '第8道', title: '燉品湯鍋', auspicious: '福壽安康・闔家團圓', icon: '🫕',
+        dishes: [
+          {
+            id: 'pot_1', name: '古早味魷魚螺肉蒜排骨鍋', shortName: '魷魚螺肉蒜',
+            photo: '', badge: '酒家名菜', accent: '#1D5B79', artSymbol: '🫕',
+            desc: '經典酒家名菜，以乾魷魚、罐頭螺肉與炸排骨酥加入大量青蒜慢熬，甘甜濃郁。',
+            dietary: '葷食（海陸）', price: 1300
+          },
+          {
+            id: 'pot_2', name: '御品干貝鮑魚佛跳牆', shortName: '鮑魚佛跳牆',
+            photo: '', badge: '御甕慢煨', accent: '#A81C24', artSymbol: '🏺',
+            desc: '匯集九孔鮑魚、干貝、豬腳筋、排骨酥與芋頭，多款食材入甕慢煨。',
+            dietary: '葷食（海陸）', price: 2200
+          },
+          {
+            id: 'pot_3', name: '蓮子銀耳紅棗百果養生盅', shortName: '蓮子百果盅',
+            photo: '', badge: '百果清潤', accent: '#1E6B52', artSymbol: '🥣',
+            desc: '白河蓮子、銀杏百果、紅棗與竹笙慢燉清湯，溫潤清爽。',
+            dietary: '全素可用', price: 1100
+          }
+        ]
+      },
+      {
+        id: 'abalone_dish', step: '第9道', title: '鮑魚珍品', auspicious: '包羅萬象・富貴滿盈', icon: '🦪',
+        dishes: [
+          {
+            id: 'aba_1', name: '蠔皇碧綠花菇燴九孔鮑', shortName: '蠔皇九孔鮑',
+            photo: '', badge: '蠔皇花菇', accent: '#761118', artSymbol: '🦪',
+            desc: '貢寮現流九孔鮑魚與厚實冬菇，以特調蠔油上湯煨煮入味，搭配翠綠青江菜。',
+            dietary: '葷食（海鮮）', price: 1500
+          },
+          {
+            id: 'aba_2', name: '御品智利原隻鮑魚海參煲', shortName: '原隻鮑魚煲',
+            photo: '', badge: '原隻海參', accent: '#4B090E', artSymbol: '👑',
+            desc: '整顆智利鮑魚搭配脆彈海參與蹄筋，濃郁高湯慢火煲煮，氣派十足。',
+            dietary: '葷食（海陸）', price: 2400
+          },
+          {
+            id: 'aba_3', name: '黑松露野菌素鮑魚扒時蔬', shortName: '松露素鮑魚',
+            photo: '', badge: '黑松露香', accent: '#1E6B52', artSymbol: '🍄',
+            desc: '厚切百靈菇佐義大利黑松露醬慢煨，搭配季節時蔬擺盤。',
+            dietary: '全素可用', price: 1200
+          }
+        ]
+      },
+      {
+        id: 'roast_platter', step: '第10道', title: '港式燒臘', auspicious: '鴻運當頭・金玉滿堂', icon: '🦆',
+        dishes: [
+          {
+            id: 'rst_1', name: '明爐脆皮烤鴨拼蜜汁叉燒', shortName: '烤鴨拼叉燒',
+            photo: '', badge: '明爐掛烤', accent: '#A81C24', artSymbol: '🦆',
+            desc: '明爐掛烤櫻桃鴨皮脆肉嫩，搭配麥芽蜜汁梅花叉燒與冰梅醬。',
+            dietary: '葷食', price: 1200
+          },
+          {
+            id: 'rst_2', name: '化皮乳豬拼玫瑰油雞雙輝', shortName: '乳豬拼油雞',
+            photo: '', badge: '化皮雙輝', accent: '#B45309', artSymbol: '🐷',
+            desc: '芝麻脆皮烤乳豬搭配玫瑰露浸製嫩油雞，喜宴紅火吉祥。',
+            dietary: '葷食', price: 1800
+          },
+          {
+            id: 'rst_3', name: '秘製煙燻腐皮鵝拼蜜汁素叉燒', shortName: '煙燻素雙拼',
+            photo: '', badge: '茶香煙燻', accent: '#1E6B52', artSymbol: '🌿',
+            desc: '層層豆包煙燻入味製成素燒鵝，搭配植物蛋白蜜汁素叉燒。',
+            dietary: '全素可用', price: 1000
+          }
+        ]
+      },
+      {
+        id: 'dimsum_sweet', step: '第11道', title: '點心甜湯', auspicious: '花好月圓・甜甜蜜蜜', icon: '🍡',
+        dishes: [
+          {
+            id: 'sweet_1', name: '花好月圓炸湯圓拼銀耳蓮子湯', shortName: '花好月圓湯圓',
+            photo: '', badge: '紅白湯圓', accent: '#A81C24', artSymbol: '🍡',
+            desc: '紅白雙色炸湯圓撒上花生糖粉，搭配冰糖白河蓮子銀耳甜湯。',
+            dietary: '全素可用', price: 600
+          },
+          {
+            id: 'sweet_2', name: '金絲芋泥鴨方拼燕窩銀耳露', shortName: '芋泥鴨方甜湯',
+            photo: '', badge: '金絲芋泥', accent: '#6D28D9', artSymbol: '🍠',
+            desc: '綿密大甲芋泥包裹古法滷鴨肉酥炸，搭配冰鎮銀耳露雙重享受。',
+            dietary: '葷食（鴨肉）', price: 1100
+          },
+          {
+            id: 'sweet_3', name: '古早味八寶芋泥甜飯', shortName: '八寶芋泥甜飯',
+            photo: '', badge: '八寶甜飯', accent: '#C59B27', artSymbol: '🍮',
+            desc: '大甲芋頭蒸熟壓泥，點綴紅棗、蓮子、葡萄乾與冬瓜糖，綿密香甜。',
+            dietary: '全素可做', price: 800
+          }
+        ]
+      },
+      {
+        id: 'fresh_fruit', step: '第12道', title: '四季鮮果', auspicious: '開花結果・完美圓滿', icon: '🍉',
+        dishes: [
+          {
+            id: 'fruit_1', name: '寶島當季鮮果拼盤', shortName: '當季鮮果盤',
+            photo: '', badge: '現切冰鎮', accent: '#1E6B52', artSymbol: '🍉',
+            desc: '嚴選當季台灣產地新鮮水果，現切冰鎮擺盤，甜度高水分足。',
+            dietary: '全素可用', price: 400
+          },
+          {
+            id: 'fruit_2', name: '御品進口精品鮮果雕花盤', shortName: '精品鮮果盤',
+            photo: '', badge: '手工果雕', accent: '#7C3AED', artSymbol: '🍇',
+            desc: '精選巨峰葡萄、黑珍珠蓮霧、芒果與奇異果，師傅手工果雕擺盤。',
+            dietary: '全素可用', price: 800
+          },
+          {
+            id: 'fruit_3', name: '燕巢蜜棗芭樂梅粉鮮果盤', shortName: '燕巢芭樂蜜棗',
+            photo: '', badge: '燕巢直送', accent: '#15803D', artSymbol: '🍈',
+            desc: '高雄燕巢產地直送珍珠芭樂與雪麗蜜棗，附甘草梅粉，清脆多汁。',
+            dietary: '全素可用', price: 500
+          }
+        ]
+      }
+    ];
+
+    const FROZEN_PRODUCTS = [
+      { id: 'frz_buddha', tag: '年節熱銷', name: '阿水師御品干貝鮑魚佛跳牆（冷凍調理包）', spec: '2400g / 盒（固形物 1100g）', heating: '電鍋蒸熱或隔水加熱 25 分鐘', price: 1380 },
+      { id: 'frz_pork', tag: '古法老滷', name: '古法大封肉＋筍乾刈包冷凍組', spec: '封肉 1200g + 刈包 10 入', heating: '封肉隔水加熱 20 分鐘、刈包蒸 8 分鐘', price: 780 },
+      { id: 'frz_rice', tag: '麻油香氣', name: '東港櫻花蝦蒲燒鰻米糕（冷凍真空）', spec: '1500g / 盒（約 6～8 人份）', heating: '電鍋外鍋 1.5 杯水蒸熟即可', price: 690 },
+      { id: 'frz_squid_soup', tag: '酒家經典', name: '古早味魷魚螺肉蒜排骨鍋湯底包', spec: '2200g / 袋（含湯底與配料）', heating: '直火煮滾後加入青蒜段再煮 5 分鐘', price: 850 },
+      { id: 'frz_chicken', tag: '滋補湯品', name: '人參紅棗燉烏骨全雞湯（冷凍湯包）', spec: '2500g / 袋（含整隻烏骨雞）', heating: '湯鍋文火加熱至沸騰轉小火 15 分鐘', price: 960 },
+      { id: 'frz_sweet', tag: '飯後甜湯', name: '白河蓮子銀耳紅棗養生甜湯（冷凍包）', spec: '1800g / 袋（可熱食或冷藏退冰）', heating: '微波或隔水加熱 10 分鐘', price: 420 }
+    ];
+
+    const GAME_DISH_POOL = [
+      { id: 'g_pork', name: '古早味封肉', icon: '🍖' },
+      { id: 'g_soup', name: '八寶海鮮羹', icon: '🍲' },
+      { id: 'g_fish', name: '清蒸活石斑', icon: '🐟' },
+      { id: 'g_chicken', name: '脆皮放山全雞', icon: '🍗' },
+      { id: 'g_rice', name: '櫻花蝦米糕', icon: '🍚' },
+      { id: 'g_sweet', name: '花好月圓湯圓', icon: '🍡' }
+    ];
+
+    const DEFAULT_12_DISHES = {
+      appetizer_platter: 'app_1',
+      seafood_soup: 'soup_1',
+      fresh_fish: 'fish_1',
+      scallop_delicacy: 'scal_1',
+      signature_dish: 'sig_1',
+      herbal_chicken: 'chk_1',
+      rice_staple: 'rice_1',
+      stew_pot: 'pot_1',
+      abalone_dish: 'aba_1',
+      roast_platter: 'rst_1',
+      dimsum_sweet: 'sweet_1',
+      fresh_fruit: 'fruit_1'
+    };
+
+    const defaultDate = new Date();
+    defaultDate.setDate(defaultDate.getDate() + 14);
+    const defaultDeliveryDate = new Date();
+    defaultDeliveryDate.setDate(defaultDeliveryDate.getDate() + 5);
+
+    let appState = {
+      serviceMode: 'banquet',
+      activeTab: 'customer_info',
+      activeCourseId: 'appetizer_platter',
+      previewDishId: 'app_1',
+      dish3DRotX: 18,
+      dish3DRotY: -22,
+      dish3DAutoSpin: false,
+
+      banquet: {
+        customerName: '',
+        customerPhone: '',
+        customerLine: '',
+        eventDate: defaultDate.toISOString().split('T')[0],
+        banquetTime: '午宴 12:00 開席',
+        banquetType: '結婚喜宴',
+        tableCount: 10,
+        reserveTableCount: 1,
+        venueType: '自家門口/巷弄搭棚',
+        venueAddress: '',
+        noBeef: true,
+        noLamb: false,
+        seafoodAllergyNote: '',
+        needVegetarianTable: false,
+        vegetarianTableCount: 1,
+        selectedDishes: { ...DEFAULT_12_DISHES }
+      },
+
+      frozen: {
+        recipientName: '',
+        recipientPhone: '',
+        recipientEmail: '',
+        deliveryDate: defaultDeliveryDate.toISOString().split('T')[0],
+        deliverySlot: '不指定時段',
+        deliveryAddress: '',
+        storageNote: '管理室代收，到貨請電話通知',
+        needInvoice: false,
+        invoiceTitle: '',
+        boxCount: 1,
+        itemQuantities: {
+          frz_buddha: 1,
+          frz_pork: 1,
+          frz_rice: 1,
+          frz_squid_soup: 0,
+          frz_chicken: 0,
+          frz_sweet: 0
+        }
+      },
+
+      isAdminLoggedIn: false,
+      adminUser: ''
+    };
+
+    let gameState = {
+      status: 'idle', // 'idle' | 'playing' | 'finished'
+      timeLeft: 30,
+      score: 0,
+      combo: 0,
+      bestScore: 0,
+      targetDish: GAME_DISH_POOL[0],
+      choices: []
+    };
+
+    const DEFAULT_BACKEND_ORDERS = [
+      {
+        orderId: 'BD-20261207-01',
+        mode: 'banquet',
+        createdAt: '2026-12-07 08:30',
+        status: '已備料',
+        customerTitle: '林府喜宴 / 林建宏先生（0912-345-678）',
+        scheduleInfo: '2026-12-20・午宴 12:00 開席｜18 桌（預備 2 桌）',
+        locationInfo: '高雄市三民區三鳳宮前廣場',
+        grandTotal: 252000,
+        summaryText: '12 道辦桌菜色（單桌 $14,000 × 18 桌）'
+      },
+      {
+        orderId: 'FZ-20261207-02',
+        mode: 'frozen',
+        createdAt: '2026-12-07 08:45',
+        status: '待確認',
+        customerTitle: '張雅婷小姐（0928-111-222）',
+        scheduleInfo: '指定到貨 2026-12-12｜下午 13:00-18:00（1 箱）',
+        locationInfo: '高雄市苓雅區四維三路 100 號（管理室代收）',
+        grandTotal: 3040,
+        summaryText: '干貝鮑魚佛跳牆 ×1、古法大封肉刈包 ×1、櫻花蝦米糕 ×1 + 冷凍運費 $290'
+      }
+    ];
+
+    let spinIntervalId = null;
+    let gameTimerId = null;
+
+    function loadGameHighScore() {
+      try {
+        const val = parseInt(localStorage.getItem(HIGH_SCORE_KEY), 10);
+        if (!Number.isNaN(val) && val > 0) gameState.bestScore = val;
+      } catch (e) { console.warn(e); }
+    }
+
+    function saveGameHighScore(score) {
+      try { localStorage.setItem(HIGH_SCORE_KEY, String(score)); } catch (e) { console.warn(e); }
+    }
+
+    function getBackendOrders() {
+      try {
+        const raw = localStorage.getItem(ORDERS_STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) { console.warn(e); }
+      localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(DEFAULT_BACKEND_ORDERS));
+      return [...DEFAULT_BACKEND_ORDERS];
+    }
+
+    function saveBackendOrders(orders) {
+      try { localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(orders)); } catch (e) { console.warn(e); }
+    }
+
+    function loadStateFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = {
+            ...appState,
+            ...parsed,
+            banquet: { ...appState.banquet, ...(parsed.banquet || {}) },
+            frozen: {
+              ...appState.frozen,
+              ...(parsed.frozen || {}),
+              itemQuantities: { ...appState.frozen.itemQuantities, ...((parsed.frozen && parsed.frozen.itemQuantities) || {}) }
+            }
+          };
+        }
+      } catch (e) { console.warn(e); }
+    }
+
+    function saveStateToStorage() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) { console.warn(e); }
+    }
+
+    function calculateBanquetTotals() {
+      const b = appState.banquet;
+      let perTablePrice = 0;
+      let selectedCount = 0;
+
+      MENU_CATEGORIES.forEach(cat => {
+        const dishId = b.selectedDishes[cat.id];
+        if (dishId) {
+          const dish = cat.dishes.find(d => d.id === dishId);
+          if (dish) {
+            selectedCount++;
+            perTablePrice += dish.price;
+          }
+        }
+      });
+
+      const tableCount = Math.max(1, parseInt(b.tableCount, 10) || 1);
+      const dishesTotal = perTablePrice * tableCount;
+
+      return {
+        selectedCount,
+        totalCourses: MENU_CATEGORIES.length,
+        perTablePrice,
+        tableCount,
+        dishesTotal,
+        grandTotal: dishesTotal
+      };
+    }
+
+    function calculateFrozenTotals() {
+      const f = appState.frozen;
+      let itemsSubtotal = 0;
+      let totalUnits = 0;
+
+      FROZEN_PRODUCTS.forEach(prod => {
+        const qty = Math.max(0, parseInt(f.itemQuantities[prod.id], 10) || 0);
+        totalUnits += qty;
+        itemsSubtotal += prod.price * qty;
+      });
+
+      const boxCount = Math.max(1, parseInt(f.boxCount, 10) || 1);
+      const shippingFee = itemsSubtotal >= 3500 || itemsSubtotal === 0 ? 0 : 290 * boxCount;
+
+      return {
+        totalUnits,
+        boxCount,
+        itemsSubtotal,
+        shippingFee,
+        grandTotal: itemsSubtotal + shippingFee
+      };
+    }
+
+    function switchServiceMode(mode) {
+      if (mode !== 'banquet' && mode !== 'frozen') return;
+      stopAutoSpin();
+      appState.serviceMode = mode;
+      if (appState.activeTab === 'menu_select' || appState.activeTab === 'mode_options') {
+        appState.activeTab = 'customer_info';
+      }
+      saveStateToStorage();
+      renderModeSwitchUI();
+      renderNavigationAndBadges();
+      renderCurrentTabView();
+      showToast(mode === 'banquet' ? '已切換至「訂購一桌菜色」模式' : '已切換至「冷凍宅配服務」模式', mode === 'banquet' ? '🍽️' : '🧊');
+    }
+
+    function renderModeSwitchUI() {
+      const btnBanquet = document.getElementById('mode-btn-banquet');
+      const btnFrozen = document.getElementById('mode-btn-frozen');
+      if (!btnBanquet || !btnFrozen) return;
+
+      if (appState.serviceMode === 'banquet') {
+        btnBanquet.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-serif font-bold transition flex items-center gap-1.5 whitespace-nowrap bg-bando-lightGold text-bando-ink shadow';
+        btnFrozen.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-serif font-bold transition flex items-center gap-1.5 whitespace-nowrap text-amber-100/80 hover:text-white';
+      } else {
+        btnBanquet.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-serif font-bold transition flex items-center gap-1.5 whitespace-nowrap text-amber-100/80 hover:text-white';
+        btnFrozen.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-serif font-bold transition flex items-center gap-1.5 whitespace-nowrap bg-sky-200 text-slate-900 shadow';
+      }
+    }
+
+    function renderNavigationAndBadges() {
+      const tabBar = document.getElementById('main-tab-bar');
+      const isBanquet = appState.serviceMode === 'banquet';
+
+      if (isBanquet) {
+        const bTotals = calculateBanquetTotals();
+        const navTabs = [
+          { id: 'customer_info', label: '顧客資料', icon: '📝' },
+          { id: 'menu_select', label: '菜色選擇', icon: '🍖', badgeCount: `${bTotals.selectedCount}/${bTotals.totalCourses}` },
+          { id: 'team_intro', label: '團隊介紹', icon: '🏮' },
+          { id: 'mini_game', label: '玩小遊戲', icon: '🎮' }
+        ];
+
+        tabBar.innerHTML = navTabs.map(t => {
+          const isActive = appState.activeTab === t.id;
+          return `
+            <button type="button" onclick="switchTab('${t.id}')"
+              class="shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5
+              ${isActive ? 'bg-bando-red text-white' : 'text-bando-ink/80 hover:text-bando-red hover:bg-amber-100/60'}">
+              <span>${t.icon}</span>
+              <span>${t.label}</span>
+              ${t.badgeCount ? `<span class="px-1.5 py-0.2 rounded-full text-[11px] font-bold ${isActive ? 'bg-bando-lightGold text-bando-ink' : 'bg-bando-red/10 text-bando-red'}">${t.badgeCount}</span>` : ''}
+            </button>
+          `;
+        }).join('');
+
+        document.getElementById('nav-progress-text').textContent = `確認單 (${bTotals.selectedCount}/${bTotals.totalCourses}｜$${bTotals.perTablePrice.toLocaleString()}/桌)`;
+        document.getElementById('floating-progress-count').textContent = `一桌菜色 ${bTotals.selectedCount}/12 道（${bTotals.tableCount}桌）`;
+        document.getElementById('floating-progress-total').textContent = `預估總額 $${bTotals.grandTotal.toLocaleString()}`;
+      } else {
+        const fTotals = calculateFrozenTotals();
+        const navTabs = [
+          { id: 'customer_info', label: '收件資料', icon: '📦' },
+          { id: 'mode_options', label: '冷凍品項', icon: '🧊', badgeCount: `${fTotals.totalUnits}件` },
+          { id: 'team_intro', label: '團隊介紹', icon: '🏮' },
+          { id: 'mini_game', label: '玩小遊戲', icon: '🎮' }
+        ];
+
+        tabBar.innerHTML = navTabs.map(t => {
+          const isActive = appState.activeTab === t.id;
+          return `
+            <button type="button" onclick="switchTab('${t.id}')"
+              class="shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5
+              ${isActive ? 'bg-bando-frost text-white' : 'text-bando-ink/80 hover:text-bando-frost hover:bg-sky-100/60'}">
+              <span>${t.icon}</span>
+              <span>${t.label}</span>
+              ${t.badgeCount ? `<span class="px-1.5 py-0.2 rounded-full text-[11px] font-bold ${isActive ? 'bg-sky-200 text-slate-900' : 'bg-sky-900/10 text-bando-frost'}">${t.badgeCount}</span>` : ''}
+            </button>
+          `;
+        }).join('');
+
+        document.getElementById('nav-progress-text').textContent = `宅配單 (${fTotals.totalUnits}件｜$${fTotals.grandTotal.toLocaleString()})`;
+        document.getElementById('floating-progress-count').textContent = `冷凍宅配 ${fTotals.totalUnits} 件（${fTotals.boxCount}箱）`;
+        document.getElementById('floating-progress-total').textContent = `預估總額 $${fTotals.grandTotal.toLocaleString()}`;
+      }
+    }
+
+    function switchTab(tabId) {
+      stopAutoSpin();
+      if (appState.activeTab === 'mini_game' && tabId !== 'mini_game') {
+        stopGameTimer();
+        if (gameState.status === 'playing') gameState.status = 'idle';
+      }
+      appState.activeTab = tabId;
+      saveStateToStorage();
+      renderNavigationAndBadges();
+      renderCurrentTabView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderCurrentTabView() {
+      const container = document.getElementById('app-view-container');
+      const tab = appState.activeTab;
+
+      if (tab === 'team_intro') {
+        container.innerHTML = buildTeamIntroHTML();
+        return;
+      }
+
+      if (tab === 'mini_game') {
+        container.innerHTML = buildMiniGameHTML();
+        return;
+      }
+
+      if (tab === 'admin_login') {
+        container.innerHTML = appState.isAdminLoggedIn ? buildAdminDashboardHTML() : buildAdminLoginTabHTML();
+        return;
+      }
+
+      if (appState.serviceMode === 'banquet') {
+        if (tab === 'menu_select') {
+          container.innerHTML = buildBanquetMenuLeftRightHTML();
+          bindDish3DStageGesture();
+          if (appState.dish3DAutoSpin) startAutoSpin();
+          return;
+        }
+        container.innerHTML = buildBanquetCustomerInfoHTML();
+      } else {
+        if (tab === 'mode_options') {
+          container.innerHTML = buildFrozenProductsHTML();
+          return;
+        }
+        container.innerHTML = buildFrozenCustomerInfoHTML();
+      }
+    }
+
+    // ==================== 玩小遊戲（總舖師快速出菜） ====================
+    function stopGameTimer() {
+      if (gameTimerId) {
+        clearInterval(gameTimerId);
+        gameTimerId = null;
+      }
+    }
+
+    function dealNextGameRound() {
+      const target = GAME_DISH_POOL[Math.floor(Math.random() * GAME_DISH_POOL.length)];
+      const shuffled = [...GAME_DISH_POOL].sort(() => Math.random() - 0.5);
+      gameState.targetDish = target;
+      gameState.choices = shuffled;
+    }
+
+    function startMiniGame() {
+      stopGameTimer();
+      dealNextGameRound();
+      gameState.status = 'playing';
+      gameState.timeLeft = 30;
+      gameState.score = 0;
+      gameState.combo = 0;
+      renderCurrentTabView();
+
+      gameTimerId = setInterval(() => {
+        gameState.timeLeft -= 1;
+        if (gameState.timeLeft <= 0) {
+          gameState.timeLeft = 0;
+          gameState.status = 'finished';
+          stopGameTimer();
+          if (gameState.score > gameState.bestScore) {
+            gameState.bestScore = gameState.score;
+            saveGameHighScore(gameState.bestScore);
+          }
+          showToast(`出菜挑戰結束！本局得分 ${gameState.score} 分`, '🎉');
+        }
+        if (appState.activeTab === 'mini_game') {
+          renderCurrentTabView();
+        }
+      }, 1000);
+    }
+
+    function pickGameDish(dishId) {
+      if (gameState.status !== 'playing') return;
+      if (dishId === gameState.targetDish.id) {
+        gameState.combo += 1;
+        const bonus = Math.min(30, gameState.combo * 5);
+        gameState.score += 10 + bonus;
+        if (gameState.score > gameState.bestScore) {
+          gameState.bestScore = gameState.score;
+          saveGameHighScore(gameState.bestScore);
+        }
+        dealNextGameRound();
+      } else {
+        gameState.combo = 0;
+        gameState.score = Math.max(0, gameState.score - 5);
+        showToast('上錯菜囉！再看一眼訂單菜名', '😅');
+      }
+      renderCurrentTabView();
+    }
+
+    function buildMiniGameHTML() {
+      return `
+        <div class="max-w-3xl mx-auto space-y-6 tab-fade-in">
+          <div class="flex flex-wrap items-end justify-between gap-3 pb-4 border-b border-bando-gold/30">
+            <div>
+              <p class="text-xs font-bold tracking-wider text-bando-red uppercase">辦桌趣味互動</p>
+              <h2 class="font-serif text-2xl sm:text-3xl font-black text-bando-ink mt-1">總舖師快速出菜小遊戲</h2>
+              <p class="text-sm text-bando-muted mt-1">30 秒內依照訂單菜名點擊對應手路菜，連續命中可加連擊分數！</p>
+            </div>
+            <div class="text-right">
+              <span class="text-xs text-bando-muted block">歷史最高分</span>
+              <span class="font-serif font-black text-xl text-bando-gold">${gameState.bestScore} 分</span>
+            </div>
+          </div>
+
+          <div class="surface-blend rounded-3xl p-6 sm:p-8 space-y-6">
+            <div class="grid grid-cols-3 gap-3 text-center">
+              <div class="surface-subtle rounded-2xl p-3">
+                <div class="text-xs text-bando-muted">剩餘時間</div>
+                <div class="font-serif font-black text-2xl text-bando-red mt-0.5">${gameState.timeLeft}s</div>
+              </div>
+              <div class="surface-subtle rounded-2xl p-3">
+                <div class="text-xs text-bando-muted">目前得分</div>
+                <div class="font-serif font-black text-2xl text-bando-ink mt-0.5">${gameState.score}</div>
+              </div>
+              <div class="surface-subtle rounded-2xl p-3">
+                <div class="text-xs text-bando-muted">連續出菜</div>
+                <div class="font-serif font-black text-2xl text-bando-jade mt-0.5">${gameState.combo} 連擊</div>
+              </div>
+            </div>
+
+            ${gameState.status === 'idle' ? `
+              <div class="text-center py-6 space-y-4">
+                <div class="text-5xl">🍳</div>
+                <h3 class="font-serif text-xl font-black text-bando-ink">準備好幫阿水師掌杓出菜了嗎？</h3>
+                <p class="text-sm text-bando-muted max-w-md mx-auto">
+                  畫面上會出現客人的點菜需求，在 30 秒內快速點選正確的菜色牌即可得分。
+                </p>
+                <button type="button" onclick="startMiniGame()"
+                  class="px-7 py-3.5 rounded-xl bg-bando-red hover:bg-bando-darkRed text-white font-serif font-bold text-base transition shadow">
+                  開始出菜挑戰
+                </button>
+              </div>
+            ` : ''}
+
+            ${gameState.status === 'playing' ? `
+              <div class="space-y-5">
+                <div class="rounded-2xl bg-bando-paper border border-bando-gold/40 p-4 text-center space-y-1">
+                  <span class="text-xs font-bold text-bando-red">本桌指定出菜</span>
+                  <div class="font-serif text-2xl sm:text-3xl font-black text-bando-ink">
+                    ${gameState.targetDish.icon} ${escapeHtml(gameState.targetDish.name)}
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  ${gameState.choices.map(item => `
+                    <button type="button" onclick="pickGameDish('${item.id}')"
+                      class="rounded-2xl bg-white hover:bg-amber-50 active:scale-95 border border-bando-gold/35 p-4 flex flex-col items-center justify-center gap-2 transition cursor-pointer">
+                      <span class="text-3xl">${item.icon}</span>
+                      <span class="font-serif font-bold text-sm text-bando-ink">${escapeHtml(item.name)}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            ${gameState.status === 'finished' ? `
+              <div class="text-center py-6 space-y-4">
+                <div class="text-4xl">🏆</div>
+                <h3 class="font-serif text-2xl font-black text-bando-ink">挑戰完成！本局得分 ${gameState.score} 分</h3>
+                <p class="text-sm text-bando-muted">最高紀錄：${gameState.bestScore} 分</p>
+                <button type="button" onclick="startMiniGame()"
+                  class="px-7 py-3.5 rounded-xl bg-bando-red hover:bg-bando-darkRed text-white font-serif font-bold text-base transition shadow">
+                  再玩一次
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== 團隊介紹頁 ====================
+    function buildTeamIntroHTML() {
+      return `
+        <div class="max-w-4xl mx-auto space-y-6 tab-fade-in">
+          <div class="pb-4 border-b border-bando-gold/30">
+            <p class="text-xs font-bold tracking-wider text-bando-red uppercase">家家藝術外燴團隊</p>
+            <h2 class="font-serif text-2xl sm:text-3xl font-black text-bando-ink mt-1">團隊介紹</h2>
+            <p class="text-sm text-bando-muted mt-1">傳承傳統辦桌手藝與現炒火候，兼具宴席排場與冷凍宅配便利性。</p>
+          </div>
+
+          <div class="surface-blend rounded-3xl p-6 sm:p-8 space-y-5">
+            <h3 class="font-serif text-xl font-black text-bando-darkRed">古早味手路菜・現場掌杓與急速冷凍</h3>
+            <p class="text-sm text-bando-ink leading-relaxed">
+              家家藝術外燴團隊由經驗豐富的總舖師領軍，從當日新鮮漁獲與溫體肉品採購、古法高湯慢熬，到現場熱炒出菜節奏與急速冷凍真空鎖鮮皆嚴格把關，讓喜宴、壽宴、尾牙及居家圍爐都能品嚐道地台灣辦桌美味。
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 text-sm">
+              <div class="surface-subtle rounded-2xl p-4">
+                <div class="font-serif font-bold text-bando-red">現做辦桌外燴</div>
+                <div class="text-xs text-bando-muted mt-1.5 leading-relaxed">依宴席性質與桌數客製 12 道菜色，現場火候現煮熱騰騰上桌。</div>
+              </div>
+              <div class="surface-subtle rounded-2xl p-4">
+                <div class="font-serif font-bold text-bando-frost">急速冷凍宅配</div>
+                <div class="text-xs text-bando-muted mt-1.5 leading-relaxed">招牌佛跳牆、大封肉與米糕低溫宅配送達，簡單覆熱即可享用。</div>
+              </div>
+              <div class="surface-subtle rounded-2xl p-4">
+                <div class="font-serif font-bold text-bando-ink">貼心客製服務</div>
+                <div class="text-xs text-bando-muted mt-1.5 leading-relaxed">支援不吃牛、不吃羊、全素桌與過敏飲食禁忌完整備註。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== 模式一：訂購一桌菜色 ====================
+    function buildBanquetCustomerInfoHTML() {
+      const b = appState.banquet;
+      const totals = calculateBanquetTotals();
+      return `
+        <div class="max-w-3xl mx-auto space-y-8 tab-fade-in">
+          <div class="flex flex-wrap items-end justify-between gap-3 pb-4 border-b border-bando-gold/30">
+            <div>
+              <p class="text-xs font-bold tracking-wider text-bando-red uppercase">模式一・訂購一桌菜色（現場外燴）</p>
+              <h2 class="font-serif text-2xl sm:text-3xl font-black text-bando-ink mt-1">宴席主家與場地資料</h2>
+              <p class="text-sm text-bando-muted mt-1">填寫宴客時間、桌數、場地與飲食禁忌，供總舖師安排現場烹調。</p>
+            </div>
+            <div class="text-right">
+              <span class="text-xs text-bando-muted block">目前桌數</span>
+              <span class="font-serif font-bold text-lg text-bando-red">${totals.tableCount} 桌</span>
+            </div>
+          </div>
+
+          <form onsubmit="handleBanquetFormSubmit(event)" class="space-y-7">
+            <div class="space-y-4">
+              <h3 class="font-serif font-bold text-base text-bando-darkRed">主家聯絡資訊</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-bando-muted mb-1.5">主家尊姓大名 *</label>
+                  <input type="text" required value="${escapeHtml(b.customerName)}"
+                    oninput="updateBanquetField('customerName', this.value)"
+                    placeholder="例：陳府喜宴 / 陳先生"
+                    class="w-full rounded-xl bg-white/80 border border-bando-gold/35 px-3.5 py-2.5 text-sm font-bold text-bando-ink focus:border-bando-red focus:bg-white focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-bando-muted mb-1.5">聯絡手機 *</label>
+                  <input type="tel" required value="${escapeHtml(b.customerPhone)}"
+                    oninput="updateBanquetField('customerPhone', this.value)"
+                    placeholder="例：0912-345-678"
+                    class="w-full rounded-xl bg-white/80 border border-bando-gold/35 px-3.5 py-2.5 text-sm text-bando-ink focus:border-bando-red focus:bg-white focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-bando-muted mb-1.5">LINE ID</label>
+                  <input type="text" value="${escapeHtml(b.customerLine)}"
+                    oninput="updateBanquetField('customerLine', this.value)"
+                    placeholder="例：chen_happy888"
+                    class="w-full rounded-xl bg-white/80 border border-bando-gold/35 px-3.5 py-2.5 text-sm text-bando-ink focus:border-bando-red focus:bg-white focus:outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-4 pt-5 border-t border-bando-ink/10">
+              <h3 class="font-serif font-bold text-base text-bando-darkRed">宴客日期、時段與性質</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-bando-muted mb-1.5">宴客日期 *</label>
+                  <input type="date" required value="${escapeHtml(b.eventDate)}"
+                    onchange="updateBanquetField('eventDate', this.value)"
+                    class="w-full rounded-xl bg-white/80 border border-bando-gold/35 px-3.5 py-2.5 text-sm font-bold text-bando-ink" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-bando-muted mb-1.5">宴席時段</label>
+                  <select onchange="updateBanquetField('banquetTime', this.value)"
+                    class="w-full rounded-xl bg-white/80 border border-bando-gold/35 px-3.5 py-2.5 text-sm font-bold text-bando-ink">
+                    ${['午宴 12:00 開席', '晚宴 18:00 開席'].map(t => `<option value="${t}" ${b.banquetTime === t ? 'selected' : ''}>${t}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-bando-muted mb-1.5">宴席性質</label>
+                  <select onchange="updateBanquetField('banquetType', this.value)"
+                    class="w-full rounded-xl bg-white/80 border border-bando-gold/35 px-3.5 py-2.5 text-sm font-bold text-bando-darkRed">
+                    ${['結婚喜宴', '歸寧宴', '壽宴', '公司尾牙', '廟會平安宴'].map(opt => `<option value="${opt}" ${b.banquetType === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-4 pt-5 border-t border-bando-ink/10">
+              <h3 class="font-serif font-bold text-base text-bando-darkRed">桌數與外燴場地</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+                <div class="sm:col-span-4">
+                  <label class="block text-xs font-bold text-bando-muted mb-1.5">正式桌數</label>
+                  <div class="flex items-center justify-between rounded-xl bg-white/80 border border-bando-gold/35 px-2.5 py-1.5">
+                    <button type="button" onclick="adjustBanquetTableCount(-1)" class="w-8 h-8 rounded-lg bg-bando-paper hover:bg-amber-100 text-bando-red font-black text-lg">−</button>
+                    <span class="font-serif font-black text-xl text-bando-red">${totals.tableCount} <span class="text-xs font-sans font-bold text-bando-muted">桌</span></span>
+                    <button type="button" onclick="adjustBanquetTableCount(1)" class="w-8 h-8 rounded-lg bg-bando-red hover:bg-bando-darkRed text-white font-black text-lg">+</button>
+                  </div>
+                </div>
+                <div class="sm:col-span-3">
+                  <label class="block text-xs font-bold text-bando-muted mb-1.5">預備桌數</label>
+                  <select onchange="updateBanquetField('reserveTableCount', parseInt(this.value, 10))"
+                    class="w-full rounded-xl bg-white/80 border border-bando-gold/35 px-3.5 py-2.5 text-sm font-bold text-bando-ink">
+                    ${[0, 1, 2, 3, 4, 5].map(n => `<option value="${n}" ${b.reserveTableCount === n ? 'selected' : ''}>預備 ${n} 桌</option>`).join('')}
+                  </select>
+                </div>
+                <div class="sm:col-span-5">
+                  <label class="block text-xs font-bold text-bando-muted mb-1.5">場地類型</label>
+                  <select onchange="updateBanquetField('venueType', this.value)"
+                    class="w-full rounded-xl bg-white/80 border border-bando-gold/35 px-3.5 py-2.5 text-sm font-bold text-bando-ink">
+                    ${['自家門口/巷弄搭棚', '廟埕/活動中心空地', '室內宴會廳'].map(v => `<option value="${v}" ${b.venueType === v ? 'selected' : ''}>${v}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="sm:col-span-12">
+                  <label class="block text-xs font-bold text-bando-muted mb-1.5">宴席場地地址</label>
+                  <input type="text" value="${escapeHtml(b.venueAddress)}"
+                    oninput="updateBanquetField('venueAddress', this.value)"
+                    placeholder="例：高雄市三民區建工路 123 號前廣場"
+                    class="w-full rounded-xl bg-white/80 border border-bando-gold/35 px-3.5 py-2.5 text-sm text-bando-ink" />
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-3 pt-5 border-t border-bando-ink/10">
+              <h3 class="font-serif font-bold text-base text-bando-darkRed">賓客忌口與飲食備註</h3>
+              <div class="flex flex-wrap items-center gap-5 text-sm font-medium text-bando-ink">
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" ${b.noBeef ? 'checked' : ''} onchange="updateBanquetField('noBeef', this.checked)" class="w-4 h-4 accent-bando-red rounded" />
+                  <span>不吃牛</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" ${b.noLamb ? 'checked' : ''} onchange="updateBanquetField('noLamb', this.checked)" class="w-4 h-4 accent-bando-red rounded" />
+                  <span>不吃羊</span>
+                </label>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-bando-muted">全素桌數：</span>
+                  <select onchange="updateBanquetField('vegetarianTableCount', parseInt(this.value, 10)); updateBanquetField('needVegetarianTable', parseInt(this.value, 10) > 0);"
+                    class="rounded-lg bg-white/80 border border-bando-gold/35 px-2.5 py-1 text-xs font-bold">
+                    ${[0, 1, 2, 3, 4, 5].map(v => `<option value="${v}" ${b.vegetarianTableCount === v ? 'selected' : ''}>${v} 桌</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+              <input type="text" value="${escapeHtml(b.seafoodAllergyNote)}"
+                oninput="updateBanquetField('seafoodAllergyNote', this.value)"
+                placeholder="其他飲食提醒（例：蝦蟹過敏、長輩軟食需求）"
+                class="w-full rounded-xl bg-white/80 border border-bando-gold/35 px-3.5 py-2.5 text-sm text-bando-ink" />
+            </div>
+
+            <div class="pt-4 flex justify-end">
+              <button type="submit" class="px-6 py-3.5 rounded-xl bg-bando-red hover:bg-bando-darkRed text-white font-serif font-bold text-base transition">
+                儲存資料並挑選 12 道菜 →
+              </button>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    function handleBanquetFormSubmit(event) {
+      event.preventDefault();
+      saveStateToStorage();
+      showToast('已儲存一桌菜色顧客資料', '🍽️');
+      switchTab('menu_select');
+    }
+
+    function buildDish3DVisualHTML(cat, dish) {
+      const targetDish = dish || cat.dishes[0];
+      const accent = targetDish.accent || '#A81C24';
+      const symbol = targetDish.artSymbol || cat.icon;
+
+      if (targetDish.photo && targetDish.photo.trim()) {
+        return `
+          <div class="relative w-64 h-64 sm:w-80 sm:h-80 rounded-full p-2.5 bg-gradient-to-br from-bando-lightGold via-bando-gold to-bando-darkRed shadow-[0_24px_34px_rgba(42,26,20,0.42)]">
+            <img src="${escapeHtml(targetDish.photo)}" alt="${escapeHtml(targetDish.name)}"
+              class="w-full h-full object-cover rounded-full border-4 border-amber-50 pointer-events-none" />
+            <span class="absolute -bottom-2.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-bando-deepRed text-amber-100 text-xs font-bold border border-bando-lightGold/75 whitespace-nowrap shadow">
+              ${escapeHtml(targetDish.shortName)}
+            </span>
+          </div>
+        `;
+      }
+
+      return `
+        <svg viewBox="0 0 360 280" class="w-64 h-52 sm:w-80 sm:h-64 drop-shadow-[0_20px_24px_rgba(42,26,20,0.32)] select-none">
+          <defs>
+            <radialGradient id="dishPlate_${targetDish.id}" cx="45%" cy="35%" r="62%">
+              <stop offset="0%" stop-color="#FFFDF8" />
+              <stop offset="72%" stop-color="#F6E8C8" />
+              <stop offset="100%" stop-color="#C59B27" />
+            </radialGradient>
+            <radialGradient id="dishCore_${targetDish.id}" cx="50%" cy="45%" r="55%">
+              <stop offset="0%" stop-color="${accent}" />
+              <stop offset="100%" stop-color="#2A1A14" />
+            </radialGradient>
+          </defs>
+          <ellipse cx="180" cy="228" rx="138" ry="28" fill="rgba(42,26,20,0.22)" />
+          <ellipse cx="180" cy="156" rx="136" ry="80" fill="#B68A1E" />
+          <ellipse cx="180" cy="146" rx="136" ry="80" fill="url(#dishPlate_${targetDish.id})" stroke="#C59B27" stroke-width="3.5" />
+          <ellipse cx="180" cy="146" rx="116" ry="66" fill="none" stroke="${accent}" stroke-width="1.8" stroke-dasharray="7 5" opacity="0.6" />
+          <ellipse cx="180" cy="146" rx="56" ry="34" fill="url(#dishCore_${targetDish.id})" stroke="#E8C568" stroke-width="2.5" />
+          <text x="180" y="155" text-anchor="middle" font-size="28">${symbol}</text>
+          <text x="180" y="204" text-anchor="middle" fill="#2A1A14" font-family="Noto Serif TC, serif" font-weight="900" font-size="16">${escapeHtml(targetDish.shortName)}</text>
+        </svg>
+      `;
+    }
+
+    function getActivePreviewDish(activeCat) {
+      const found = activeCat.dishes.find(d => d.id === appState.previewDishId);
+      if (found) return found;
+      const picked = activeCat.dishes.find(d => d.id === appState.banquet.selectedDishes[activeCat.id]);
+      return picked || activeCat.dishes[0];
+    }
+
+    function buildBanquetMenuLeftRightHTML() {
+      const b = appState.banquet;
+      const totals = calculateBanquetTotals();
+      const activeCat = MENU_CATEGORIES.find(c => c.id === appState.activeCourseId) || MENU_CATEGORIES[0];
+      const selectedDishId = b.selectedDishes[activeCat.id];
+      const previewDish = getActivePreviewDish(activeCat);
+
+      return `
+        <div class="space-y-6 tab-fade-in">
+          <div class="flex flex-wrap items-end justify-between gap-3 pb-4 border-b border-bando-gold/30">
+            <div>
+              <p class="text-xs font-bold tracking-wider text-bando-red uppercase">模式一・一桌菜色（左右雙欄等高並排）</p>
+              <h2 class="font-serif text-2xl sm:text-3xl font-black text-bando-ink mt-1">3D 菜色旋轉展示 × 12 道菜按鈕</h2>
+              <p class="text-sm text-bando-muted mt-1">點選右側菜色即可在左方查看 3D 旋轉圖；滑鼠或手指拖曳左方菜色可自由 3D 旋轉。</p>
+            </div>
+            <div class="text-right">
+              <span class="text-xs text-bando-muted block">目前已選 ${totals.selectedCount} / 12 道</span>
+              <span class="font-serif font-black text-xl text-bando-red">$${totals.perTablePrice.toLocaleString()} <span class="text-xs font-sans font-bold text-bando-muted">/ 桌</span></span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <section class="lg:col-span-5 surface-blend rounded-3xl p-5 sm:p-6 flex flex-col justify-between text-center space-y-4 min-h-[500px]">
+              <div class="w-full flex items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-full bg-bando-red/10 text-bando-red text-xs font-bold">
+                  ${activeCat.step}・${activeCat.title}
+                </span>
+                <span class="text-xs font-mono text-bando-muted" id="dish-3d-angle-readout">
+                  X:${Math.round(appState.dish3DRotX)}° / Y:${Math.round(appState.dish3DRotY)}°
+                </span>
+              </div>
+
+              <div id="dish-3d-stage"
+                class="dish-3d-stage relative w-full flex-1 min-h-[340px] rounded-2xl bg-gradient-to-b from-amber-50/95 to-amber-100/75 border border-bando-gold/35 flex flex-col items-center justify-center overflow-hidden select-none">
+                <div class="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/90 border border-bando-gold/30 text-xs font-bold text-bando-ink z-10">
+                  ${activeCat.icon} ${escapeHtml(previewDish.shortName)}
+                </div>
+
+                <div id="dish-3d-object"
+                  style="transform: rotateX(${appState.dish3DRotX}deg) rotateY(${appState.dish3DRotY}deg);"
+                  class="dish-3d-object flex flex-col items-center justify-center">
+                  ${buildDish3DVisualHTML(activeCat, previewDish)}
+                </div>
+
+                <div class="absolute bottom-3 inset-x-3 text-xs font-bold text-bando-muted pointer-events-none z-10">
+                  🖐️ 滑鼠或手指拖曳此區域即可 3D 旋轉菜色
+                </div>
+              </div>
+
+              <div class="space-y-2 w-full">
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                  <button type="button" onclick="toggleAutoSpin3D()"
+                    class="px-4 py-2 rounded-xl text-xs font-bold transition border
+                    ${appState.dish3DAutoSpin ? 'bg-bando-red text-white border-bando-red' : 'bg-white hover:bg-amber-50 text-bando-ink border-bando-gold/40'}">
+                    ${appState.dish3DAutoSpin ? '⏸ 停止自動旋轉' : '🔄 自動旋轉'}
+                  </button>
+                  <button type="button" onclick="resetDish3DAngle()"
+                    class="px-4 py-2 rounded-xl text-xs font-bold bg-white hover:bg-amber-50 text-bando-ink border border-bando-gold/40 transition">
+                    ↺ 重設 3D 視角
+                  </button>
+                </div>
+                <p class="text-xs text-bando-muted leading-relaxed">
+                  ${activeCat.auspicious}｜目前展示：<strong>${escapeHtml(previewDish.name)}</strong>
+                </p>
+              </div>
+            </section>
+
+            <section class="lg:col-span-7 flex flex-col justify-between space-y-5">
+              <div class="surface-blend rounded-3xl p-4 sm:p-5 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-serif font-bold text-base text-bando-darkRed">12 道菜色切換按鈕</h3>
+                  <span class="text-xs text-bando-muted">點擊任一道菜切換</span>
+                </div>
+
+                <div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                  ${MENU_CATEGORIES.map(c => {
+                    const isCurrent = c.id === activeCat.id;
+                    const hasPicked = Boolean(b.selectedDishes[c.id]);
+                    return `
+                      <button type="button" onclick="selectCourseButton('${c.id}')"
+                        class="px-2.5 py-2.5 rounded-xl text-left transition border flex flex-col justify-between
+                        ${isCurrent
+                          ? 'bg-bando-red text-white border-bando-red shadow'
+                          : 'bg-white/85 hover:bg-amber-50 text-bando-ink border-bando-gold/30'}">
+                        <div class="flex items-center justify-between text-[11px] font-bold">
+                          <span>${c.step}</span>
+                          <span>${hasPicked ? (isCurrent ? '★' : '✓') : c.icon}</span>
+                        </div>
+                        <div class="font-serif font-bold text-xs sm:text-sm truncate mt-1">
+                          ${c.title}
+                        </div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <div class="surface-blend rounded-3xl p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h3 class="font-serif text-lg sm:text-xl font-black text-bando-ink">
+                    ${activeCat.icon} ${activeCat.step}・${activeCat.title}
+                  </h3>
+                  <span class="text-xs font-bold text-bando-red">${activeCat.auspicious}</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 flex-1">
+                  ${activeCat.dishes.map(dish => {
+                    const isSelected = selectedDishId === dish.id;
+                    const isPreviewing = previewDish.id === dish.id;
+                    return `
+                      <article onclick="previewDishIn3D('${activeCat.id}', '${dish.id}')"
+                        class="cursor-pointer rounded-2xl p-4 flex flex-col justify-between transition border
+                        ${isSelected ? 'ring-2 ring-bando-red bg-white border-bando-red' : isPreviewing ? 'bg-amber-50/85 border-bando-gold' : 'bg-white/80 hover:bg-white border-bando-gold/30'}">
+                        <div class="space-y-2.5">
+                          <div class="flex items-center justify-between gap-2">
+                            <span class="font-serif text-base font-black text-bando-ink leading-snug">${dish.name}</span>
+                            <span class="font-serif text-sm font-black text-bando-red shrink-0">$${dish.price.toLocaleString()}</span>
+                          </div>
+                          <p class="text-xs text-bando-muted leading-relaxed">${dish.desc}</p>
+                        </div>
+
+                        <div class="pt-3 mt-4 border-t border-bando-ink/10 flex items-center justify-between gap-2" onclick="event.stopPropagation()">
+                          <button type="button" onclick="toggleDishInTab('${activeCat.id}', '${dish.id}')"
+                            class="w-full py-2 px-3 rounded-xl font-serif font-bold text-xs transition
+                            ${isSelected ? 'bg-bando-jade text-white' : 'bg-bando-red hover:bg-bando-darkRed text-white'}">
+                            ${isSelected ? '✓ 已選入本桌' : '選入本桌'}
+                          </button>
+                        </div>
+                      </article>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectCourseButton(courseId) {
+      appState.activeCourseId = courseId;
+      const cat = MENU_CATEGORIES.find(c => c.id === courseId);
+      if (cat) {
+        appState.previewDishId = appState.banquet.selectedDishes[courseId] || cat.dishes[0].id;
+      }
+      saveStateToStorage();
+      renderCurrentTabView();
+    }
+
+    function previewDishIn3D(courseId, dishId) {
+      appState.activeCourseId = courseId;
+      appState.previewDishId = dishId;
+      saveStateToStorage();
+      renderCurrentTabView();
+    }
+
+    function apply3DTransformDOM(smooth = false) {
+      const obj = document.getElementById('dish-3d-object');
+      const readout = document.getElementById('dish-3d-angle-readout');
+      if (obj) {
+        obj.classList.toggle('is-resetting', smooth);
+        obj.style.transform = `rotateX(${appState.dish3DRotX}deg) rotateY(${appState.dish3DRotY}deg)`;
+      }
+      if (readout) {
+        readout.textContent = `X:${Math.round(appState.dish3DRotX)}° / Y:${Math.round(appState.dish3DRotY)}°`;
+      }
+    }
+
+    function resetDish3DAngle() {
+      stopAutoSpin();
+      appState.dish3DRotX = 18;
+      appState.dish3DRotY = -22;
+      saveStateToStorage();
+      apply3DTransformDOM(true);
+    }
+
+    function stopAutoSpin() {
+      appState.dish3DAutoSpin = false;
+      if (spinIntervalId) {
+        clearInterval(spinIntervalId);
+        spinIntervalId = null;
+      }
+    }
+
+    function toggleAutoSpin3D() {
+      if (appState.dish3DAutoSpin) {
+        stopAutoSpin();
+        saveStateToStorage();
+        renderCurrentTabView();
+      } else {
+        appState.dish3DAutoSpin = true;
+        saveStateToStorage();
+        renderCurrentTabView();
+      }
+    }
+
+    function startAutoSpin() {
+      if (spinIntervalId) clearInterval(spinIntervalId);
+      spinIntervalId = setInterval(() => {
+        appState.dish3DRotY = (appState.dish3DRotY + 1.4) % 360;
+        apply3DTransformDOM(false);
+      }, 24);
+    }
+
+    function bindDish3DStageGesture() {
+      const stage = document.getElementById('dish-3d-stage');
+      if (!stage) return;
+
+      let dragging = false;
+      let lastX = 0;
+      let lastY = 0;
+
+      stage.addEventListener('pointerdown', (e) => {
+        stopAutoSpin();
+        dragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        stage.setPointerCapture(e.pointerId);
+        const obj = document.getElementById('dish-3d-object');
+        if (obj) obj.classList.remove('is-resetting');
+      });
+
+      stage.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+
+        appState.dish3DRotY += dx * 0.65;
+        appState.dish3DRotX = Math.max(-55, Math.min(55, appState.dish3DRotX - dy * 0.5));
+        apply3DTransformDOM(false);
+      });
+
+      const endDrag = (e) => {
+        if (!dragging) return;
+        dragging = false;
+        if (stage.hasPointerCapture(e.pointerId)) {
+          stage.releasePointerCapture(e.pointerId);
+        }
+        saveStateToStorage();
+      };
+
+      stage.addEventListener('pointerup', endDrag);
+      stage.addEventListener('pointercancel', endDrag);
+    }
+
+    // ==================== 模式二：冷凍宅配服務 ====================
+    function buildFrozenCustomerInfoHTML() {
+      const f = appState.frozen;
+      const fTotals = calculateFrozenTotals();
+
+      return `
+        <div class="max-w-3xl mx-auto space-y-8 tab-fade-in">
+          <div class="flex flex-wrap items-end justify-between gap-3 pb-4 border-b border-sky-900/20">
+            <div>
+              <p class="text-xs font-bold tracking-wider text-bando-frost uppercase">模式二・冷凍宅配服務（低溫黑貓配送）</p>
+              <h2 class="font-serif text-2xl sm:text-3xl font-black text-bando-ink mt-1">冷凍宅配收件與保冷資料</h2>
+              <p class="text-sm text-bando-muted mt-1">此模式專為冷凍調理包宅配設計，填寫收件人、宅配地址、指定到貨時段與保冷備註。</p>
+            </div>
+            <div class="text-right">
+              <span class="text-xs text-bando-muted block">預計箱數</span>
+              <span class="font-serif font-bold text-lg text-bando-frost">${fTotals.boxCount} 箱（${fTotals.totalUnits} 件）</span>
+            </div>
+          </div>
+
+          <form onsubmit="handleFrozenFormSubmit(event)" class="space-y-7">
+            <div class="space-y-4">
+              <h3 class="font-serif font-bold text-base text-bando-frost">收件人聯絡資訊</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-bando-muted mb-1.5">收件人姓名 *</label>
+                  <input type="text" required value="${escapeHtml(f.recipientName)}"
+                    oninput="updateFrozenField('recipientName', this.value)"
+                    placeholder="例：張雅婷"
+                    class="w-full rounded-xl bg-white/85 border border-sky-900/25 px-3.5 py-2.5 text-sm font-bold text-bando-ink focus:border-bando-frost focus:bg-white focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-bando-muted mb-1.5">收件人手機 *</label>
+                  <input type="tel" required value="${escapeHtml(f.recipientPhone)}"
+                    oninput="updateFrozenField('recipientPhone', this.value)"
+                    placeholder="例：0928-111-222"
+                    class="w-full rounded-xl bg-white/85 border border-sky-900/25 px-3.5 py-2.5 text-sm text-bando-ink focus:border-bando-frost focus:bg-white focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-bando-muted mb-1.5">電子發票 / 通知信箱</label>
+                  <input type="email" value="${escapeHtml(f.recipientEmail)}"
+                    oninput="updateFrozenField('recipientEmail', this.value)"
+                    placeholder="例：name@example.com"
+                    class="w-full rounded-xl bg-white/85 border border-sky-900/25 px-3.5 py-2.5 text-sm text-bando-ink focus:border-bando-frost focus:bg-white focus:outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-4 pt-5 border-t border-bando-ink/10">
+              <h3 class="font-serif font-bold text-base text-bando-frost">到貨日期、配送時段與箱數</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-bando-muted mb-1.5">指定到貨日期 *</label>
+                  <input type="date" required value="${escapeHtml(f.deliveryDate)}"
+                    onchange="updateFrozenField('deliveryDate', this.value)"
+                    class="w-full rounded-xl bg-white/85 border border-sky-900/25 px-3.5 py-2.5 text-sm font-bold text-bando-ink" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-bando-muted mb-1.5">配送時段偏好</label>
+                  <select onchange="updateFrozenField('deliverySlot', this.value)"
+                    class="w-full rounded-xl bg-white/85 border border-sky-900/25 px-3.5 py-2.5 text-sm font-bold text-bando-ink">
+                    ${['不指定時段', '上午 13:00 前', '下午 13:00-18:00'].map(s => `<option value="${s}" ${f.deliverySlot === s ? 'selected' : ''}>${s}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-bando-muted mb-1.5">冷凍紙箱數（$290/箱）</label>
+                  <div class="flex items-center justify-between rounded-xl bg-white/85 border border-sky-900/25 px-2.5 py-1.5">
+                    <button type="button" onclick="adjustFrozenBoxCount(-1)" class="w-8 h-8 rounded-lg bg-sky-50 hover:bg-sky-100 text-bando-frost font-black text-lg">−</button>
+                    <span class="font-serif font-black text-xl text-bando-frost">${fTotals.boxCount} <span class="text-xs font-sans font-bold text-bando-muted">箱</span></span>
+                    <button type="button" onclick="adjustFrozenBoxCount(1)" class="w-8 h-8 rounded-lg bg-bando-frost hover:bg-sky-900 text-white font-black text-lg">+</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-4 pt-5 border-t border-bando-ink/10">
+              <h3 class="font-serif font-bold text-base text-bando-frost">收件地址與冷凍保冷備註</h3>
+              <div>
+                <label class="block text-xs font-bold text-bando-muted mb-1.5">冷凍宅配地址（請註明郵遞區號與樓層）*</label>
+                <input type="text" required value="${escapeHtml(f.deliveryAddress)}"
+                  oninput="updateFrozenField('deliveryAddress', this.value)"
+                  placeholder="例：802 高雄市苓雅區四維三路 100 號 5 樓"
+                  class="w-full rounded-xl bg-white/85 border border-sky-900/25 px-3.5 py-2.5 text-sm text-bando-ink" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-bando-muted mb-1.5">冷凍保冷與簽收備註</label>
+                <input type="text" value="${escapeHtml(f.storageNote)}"
+                  oninput="updateFrozenField('storageNote', this.value)"
+                  placeholder="例：管理室可代收冷凍品、抵達前 15 分鐘請來電"
+                  class="w-full rounded-xl bg-white/85 border border-sky-900/25 px-3.5 py-2.5 text-sm text-bando-ink" />
+              </div>
+              <div class="space-y-2 pt-1">
+                <label class="flex items-center gap-2 text-sm font-medium text-bando-ink cursor-pointer">
+                  <input type="checkbox" ${f.needInvoice ? 'checked' : ''} onchange="updateFrozenField('needInvoice', this.checked); renderCurrentTabView();" class="w-4 h-4 accent-bando-frost rounded" />
+                  <span>需要開立公司統編發票</span>
+                </label>
+                ${f.needInvoice ? `
+                  <input type="text" value="${escapeHtml(f.invoiceTitle)}"
+                    oninput="updateFrozenField('invoiceTitle', this.value)"
+                    placeholder="請輸入發票抬頭與統一編號（例：大發科技股份有限公司 12345678）"
+                    class="w-full rounded-xl bg-white/85 border border-sky-900/25 px-3.5 py-2 text-sm text-bando-ink" />
+                ` : ''}
+              </div>
+            </div>
+
+            <div class="pt-4 flex justify-end">
+              <button type="submit" class="px-6 py-3.5 rounded-xl bg-bando-frost hover:bg-sky-900 text-white font-serif font-bold text-base transition">
+                儲存收件資料並挑選冷凍品項 →
+              </button>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    function handleFrozenFormSubmit(event) {
+      event.preventDefault();
+      saveStateToStorage();
+      showToast('已儲存冷凍宅配收件資料', '🧊');
+      switchTab('mode_options');
+    }
+
+    function buildFrozenProductsHTML() {
+      const f = appState.frozen;
+      const fTotals = calculateFrozenTotals();
+
+      return `
+        <div class="max-w-5xl mx-auto space-y-7 tab-fade-in">
+          <div class="flex flex-wrap items-end justify-between gap-3 pb-4 border-b border-sky-900/20">
+            <div>
+              <p class="text-xs font-bold tracking-wider text-bando-frost uppercase">模式二・冷凍手路菜選購</p>
+              <h2 class="font-serif text-2xl sm:text-3xl font-black text-bando-ink mt-1">急速冷凍調理包選購</h2>
+              <p class="text-sm text-bando-muted mt-1">單筆冷凍商品滿 $3,500 免冷凍運費（未滿每箱 $290）。目前箱數：${fTotals.boxCount} 箱。</p>
+            </div>
+            <div class="text-right">
+              <span class="text-xs text-bando-muted block">商品小計（不含運）</span>
+              <span class="font-serif font-black text-xl text-bando-frost">$${fTotals.itemsSubtotal.toLocaleString()}</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${FROZEN_PRODUCTS.map(prod => {
+              const qty = Math.max(0, parseInt(f.itemQuantities[prod.id], 10) || 0);
+              return `
+                <article class="surface-blend rounded-2xl p-5 flex flex-col justify-between transition ${qty > 0 ? 'ring-2 ring-bando-frost bg-white/95' : ''}">
+                  <div class="space-y-2">
+                    <div class="flex items-center justify-between text-xs font-bold">
+                      <span class="px-2 py-0.5 rounded-full bg-sky-900/10 text-bando-frost">${prod.tag}</span>
+                      <span class="font-serif text-lg font-black text-bando-ink">$${prod.price.toLocaleString()}</span>
+                    </div>
+                    <h3 class="font-serif text-base font-black text-bando-ink leading-snug">${prod.name}</h3>
+                    <p class="text-xs text-bando-muted">規格：${prod.spec}</p>
+                    <p class="text-xs text-bando-muted">覆熱：${prod.heating}</p>
+                  </div>
+
+                  <div class="pt-4 mt-4 border-t border-bando-ink/10 flex items-center justify-between">
+                    <span class="text-xs font-bold text-bando-muted">選購數量</span>
+                    <div class="flex items-center gap-2">
+                      <button type="button" onclick="adjustFrozenItemQty('${prod.id}', -1)"
+                        class="w-8 h-8 rounded-lg bg-sky-50 hover:bg-sky-100 text-bando-frost font-black text-base">−</button>
+                      <span class="w-7 text-center font-serif font-black text-base text-bando-ink">${qty}</span>
+                      <button type="button" onclick="adjustFrozenItemQty('${prod.id}', 1)"
+                        class="w-8 h-8 rounded-lg bg-bando-frost hover:bg-sky-900 text-white font-black text-base">+</button>
+                    </div>
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="surface-subtle rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4 text-sm">
+            <div class="space-y-0.5">
+              <div>冷凍商品小計：<strong>$${fTotals.itemsSubtotal.toLocaleString()}</strong></div>
+              <div>冷凍運費（${fTotals.boxCount} 箱）：<strong>${fTotals.shippingFee === 0 ? '免運費' : '$' + fTotals.shippingFee.toLocaleString()}</strong></div>
+            </div>
+            <div class="text-right">
+              <div class="text-xs text-bando-muted">冷凍宅配預估總額</div>
+              <div class="font-serif font-black text-2xl text-bando-frost">$${fTotals.grandTotal.toLocaleString()}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== 共用操作與後台 ====================
+    function updateBanquetField(field, value) {
+      appState.banquet[field] = value;
+      saveStateToStorage();
+      renderNavigationAndBadges();
+    }
+
+    function adjustBanquetTableCount(delta) {
+      appState.banquet.tableCount = Math.min(200, Math.max(1, (parseInt(appState.banquet.tableCount, 10) || 1) + delta));
+      saveStateToStorage();
+      renderNavigationAndBadges();
+      renderCurrentTabView();
+    }
+
+    function updateFrozenField(field, value) {
+      appState.frozen[field] = value;
+      saveStateToStorage();
+      renderNavigationAndBadges();
+    }
+
+    function adjustFrozenBoxCount(delta) {
+      appState.frozen.boxCount = Math.min(50, Math.max(1, (parseInt(appState.frozen.boxCount, 10) || 1) + delta));
+      saveStateToStorage();
+      renderNavigationAndBadges();
+      renderCurrentTabView();
+    }
+
+    function adjustFrozenItemQty(prodId, delta) {
+      const current = parseInt(appState.frozen.itemQuantities[prodId], 10) || 0;
+      appState.frozen.itemQuantities[prodId] = Math.min(99, Math.max(0, current + delta));
+      saveStateToStorage();
+      renderNavigationAndBadges();
+      renderCurrentTabView();
+    }
+
+    function toggleDishInTab(categoryId, dishId) {
+      if (appState.banquet.selectedDishes[categoryId] === dishId) {
+        delete appState.banquet.selectedDishes[categoryId];
+        showToast('已取消選擇此道菜', '🧹');
+      } else {
+        appState.banquet.selectedDishes[categoryId] = dishId;
+        appState.previewDishId = dishId;
+        const cat = MENU_CATEGORIES.find(c => c.id === categoryId);
+        const dish = cat.dishes.find(d => d.id === dishId);
+        showToast(`已選入「${dish.shortName}」`, '🏮');
+      }
+      saveStateToStorage();
+      renderNavigationAndBadges();
+      renderCurrentTabView();
+    }
+
+    function removeSelectedDishInModal(categoryId) {
+      if (!appState.banquet.selectedDishes[categoryId]) return;
+      const cat = MENU_CATEGORIES.find(c => c.id === categoryId);
+      const dish = cat ? cat.dishes.find(d => d.id === appState.banquet.selectedDishes[categoryId]) : null;
+
+      delete appState.banquet.selectedDishes[categoryId];
+      saveStateToStorage();
+      renderNavigationAndBadges();
+      if (appState.activeTab === 'menu_select') {
+        renderCurrentTabView();
+      }
+      generateOrderModal();
+      showToast(dish ? `已刪除「${dish.shortName}」` : '已刪除已選菜色', '🗑️');
+    }
+
+    function generateOrderModal() {
+      const isBanquet = appState.serviceMode === 'banquet';
+
+      if (isBanquet) {
+        const b = appState.banquet;
+        const totals = calculateBanquetTotals();
+        const customerName = b.customerName.trim() || '貴賓主家';
+        const customerPhone = b.customerPhone.trim() || '未填寫';
+        const venueFull = `${b.venueType} ${b.venueAddress}`.trim();
+
+        const dietaryParts = [];
+        if (b.noBeef) dietaryParts.push('不吃牛');
+        if (b.noLamb) dietaryParts.push('不吃羊');
+        if (b.needVegetarianTable && b.vegetarianTableCount > 0) dietaryParts.push(`全素桌 ${b.vegetarianTableCount} 桌`);
+        if (b.seafoodAllergyNote.trim()) dietaryParts.push(b.seafoodAllergyNote.trim());
+        const dietarySummary = dietaryParts.join('、') || '無特殊禁忌';
+
+        const dishItems = [];
+        const plainDishes = [];
+        MENU_CATEGORIES.forEach(cat => {
+          const dishId = b.selectedDishes[cat.id];
+          const dish = dishId ? cat.dishes.find(d => d.id === dishId) : null;
+          if (dish) {
+            dishItems.push(`
+              <div class="flex items-center justify-between gap-3 py-2 border-b border-bando-ink/10 text-xs sm:text-sm">
+                <div>
+                  <span class="font-bold text-bando-red mr-1.5">${cat.step}</span>
+                  <span class="font-bold text-bando-ink">${dish.name}</span>
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                  <span class="font-serif font-bold text-bando-ink">$${dish.price.toLocaleString()}</span>
+                  <button type="button" onclick="removeSelectedDishInModal('${cat.id}')"
+                    class="no-print px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-bando-red border border-bando-red/30 text-xs font-bold transition cursor-pointer">
+                    刪除
+                  </button>
+                </div>
+              </div>
+            `);
+            plainDishes.push(`  ${cat.step}｜${dish.name} ($${dish.price.toLocaleString()}/桌)`);
+          }
+        });
+
+        document.getElementById('order-modal-title').textContent = '阿水師總舖師團隊｜訂購一桌菜色確認單';
+        document.getElementById('order-modal-subtitle').textContent = '宴席主家資訊與已選菜色明細';
+        document.getElementById('modal-content-body').innerHTML = `
+          <div class="surface-subtle rounded-2xl p-4 space-y-1 text-xs sm:text-sm">
+            <div><strong class="text-bando-ink">主家：</strong>${escapeHtml(customerName)}（${escapeHtml(customerPhone)}）</div>
+            <div><strong class="text-bando-ink">宴客時間：</strong>${escapeHtml(b.eventDate)}・${escapeHtml(b.banquetTime)}（${escapeHtml(b.banquetType)}）</div>
+            <div><strong class="text-bando-ink">桌數場地：</strong>${totals.tableCount} 桌（預備 ${b.reserveTableCount || 0} 桌）｜${escapeHtml(venueFull)}</div>
+            <div><strong class="text-bando-ink">忌口備註：</strong>${escapeHtml(dietarySummary)}</div>
+          </div>
+          <div>
+            <h4 class="font-serif font-bold text-sm text-bando-darkRed mb-1">已選菜色（${dishItems.length}/12 道・單桌 $${totals.perTablePrice.toLocaleString()}）</h4>
+            ${dishItems.join('') || '<p class="text-xs text-bando-muted">尚未選擇菜色</p>'}
+          </div>
+          <div class="surface-subtle rounded-2xl p-4 flex items-baseline justify-between">
+            <span class="font-serif font-bold text-base text-bando-ink">預估總金額（${totals.tableCount} 桌）</span>
+            <span class="font-serif font-black text-2xl text-bando-red">$${totals.grandTotal.toLocaleString()}</span>
+          </div>
+        `;
+
+        window.currentLineSummaryText = [
+          '【阿水師總舖師｜訂購一桌菜色確認單】',
+          `主家：${customerName}（${customerPhone}）`,
+          `時間：${b.eventDate}（${b.banquetTime}）・${b.banquetType}`,
+          `桌數：${totals.tableCount} 桌（預備 ${b.reserveTableCount || 0} 桌）`,
+          `場地：${venueFull}`,
+          `忌口：${dietarySummary}`,
+          `菜色（單桌 $${totals.perTablePrice.toLocaleString()}）：`,
+          ...plainDishes,
+          `預估總金額：$${totals.grandTotal.toLocaleString()} 元`
+        ].join('\n');
+      } else {
+        const f = appState.frozen;
+        const fTotals = calculateFrozenTotals();
+        const recipientName = f.recipientName.trim() || '冷凍收件人';
+        const recipientPhone = f.recipientPhone.trim() || '未填寫';
+
+        const prodRows = [];
+        const plainProds = [];
+        FROZEN_PRODUCTS.forEach(prod => {
+          const qty = Math.max(0, parseInt(f.itemQuantities[prod.id], 10) || 0);
+          if (qty > 0) {
+            const sub = prod.price * qty;
+            prodRows.push(`
+              <div class="flex items-baseline justify-between gap-3 py-1.5 border-b border-bando-ink/10 text-xs sm:text-sm">
+                <div><span class="font-bold text-bando-ink">${prod.name}</span> <span class="text-bando-muted">× ${qty}</span></div>
+                <span class="font-serif font-bold text-bando-ink shrink-0">$${sub.toLocaleString()}</span>
+              </div>
+            `);
+            plainProds.push(`  ・${prod.name} × ${qty} ($${sub.toLocaleString()})`);
+          }
+        });
+
+        document.getElementById('order-modal-title').textContent = '阿水師總舖師團隊｜冷凍宅配訂單確認單';
+        document.getElementById('order-modal-subtitle').textContent = '收件人、到貨時段、保冷備註與冷凍運費明細';
+        document.getElementById('modal-content-body').innerHTML = `
+          <div class="surface-subtle rounded-2xl p-4 space-y-1 text-xs sm:text-sm">
+            <div><strong class="text-bando-ink">收件人：</strong>${escapeHtml(recipientName)}（${escapeHtml(recipientPhone)}）</div>
+            <div><strong class="text-bando-ink">到貨時段：</strong>${escapeHtml(f.deliveryDate)}｜${escapeHtml(f.deliverySlot)}（${fTotals.boxCount} 箱）</div>
+            <div><strong class="text-bando-ink">宅配地址：</strong>${escapeHtml(f.deliveryAddress || '未填寫')}</div>
+            <div><strong class="text-bando-ink">保冷備註：</strong>${escapeHtml(f.storageNote || '無')}</div>
+            ${f.needInvoice ? `<div><strong class="text-bando-ink">發票抬頭：</strong>${escapeHtml(f.invoiceTitle || '未填寫')}</div>` : ''}
+          </div>
+          <div>
+            <h4 class="font-serif font-bold text-sm text-bando-frost mb-1">冷凍商品明細（共 ${fTotals.totalUnits} 件）</h4>
+            ${prodRows.join('') || '<p class="text-xs text-bando-muted">尚未挑選冷凍品項</p>'}
+          </div>
+          <div class="surface-subtle rounded-2xl p-4 space-y-1 text-xs sm:text-sm">
+            <div class="flex justify-between text-bando-muted"><span>冷凍商品小計</span><span>$${fTotals.itemsSubtotal.toLocaleString()}</span></div>
+            <div class="flex justify-between text-bando-muted"><span>冷凍運費（${fTotals.boxCount} 箱）</span><span>${fTotals.shippingFee === 0 ? '免運費' : '$' + fTotals.shippingFee.toLocaleString()}</span></div>
+            <div class="flex items-baseline justify-between pt-2 border-t border-bando-ink/15">
+              <span class="font-serif font-bold text-base text-bando-ink">預估總金額</span>
+              <span class="font-serif font-black text-2xl text-bando-frost">$${fTotals.grandTotal.toLocaleString()}</span>
+            </div>
+          </div>
+        `;
+
+        window.currentLineSummaryText = [
+          '【阿水師總舖師｜冷凍宅配訂單確認單】',
+          `收件人：${recipientName}（${recipientPhone}）`,
+          `到貨時段：${f.deliveryDate}｜${f.deliverySlot}（${fTotals.boxCount} 箱）`,
+          `宅配地址：${f.deliveryAddress || '未填寫'}`,
+          `保冷備註：${f.storageNote || '無'}`,
+          '冷凍商品：',
+          ...plainProds,
+          `冷凍運費：${fTotals.shippingFee === 0 ? '免運費' : '$' + fTotals.shippingFee.toLocaleString()}`,
+          `預估總金額：$${fTotals.grandTotal.toLocaleString()} 元`
+        ].join('\n');
+      }
+
+      const modal = document.getElementById('order-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function submitOrderToBackend() {
+      const orders = getBackendOrders();
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const timestamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      const isBanquet = appState.serviceMode === 'banquet';
+
+      let newOrder;
+      if (isBanquet) {
+        const b = appState.banquet;
+        const totals = calculateBanquetTotals();
+        newOrder = {
+          orderId: `BD-${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(orders.length + 1)}`,
+          mode: 'banquet',
+          createdAt: timestamp,
+          status: '待確認',
+          customerTitle: `${b.customerName.trim() || '貴賓主家'}（${b.customerPhone.trim() || '未填寫'}）`,
+          scheduleInfo: `${b.eventDate}・${b.banquetTime}｜${totals.tableCount} 桌（預備 ${b.reserveTableCount || 0} 桌）`,
+          locationInfo: `${b.venueType} ${b.venueAddress}`.trim(),
+          grandTotal: totals.grandTotal,
+          summaryText: `已選 ${totals.selectedCount}/12 道菜色（單桌 $${totals.perTablePrice.toLocaleString()} × ${totals.tableCount} 桌）`
+        };
+      } else {
+        const f = appState.frozen;
+        const fTotals = calculateFrozenTotals();
+        const pickedList = FROZEN_PRODUCTS
+          .map(p => ({ p, q: parseInt(f.itemQuantities[p.id], 10) || 0 }))
+          .filter(x => x.q > 0)
+          .map(x => `${x.p.name} ×${x.q}`);
+
+        newOrder = {
+          orderId: `FZ-${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(orders.length + 1)}`,
+          mode: 'frozen',
+          createdAt: timestamp,
+          status: '待確認',
+          customerTitle: `${f.recipientName.trim() || '冷凍收件人'}（${f.recipientPhone.trim() || '未填寫'}）`,
+          scheduleInfo: `指定到貨 ${f.deliveryDate}｜${f.deliverySlot}（${fTotals.boxCount} 箱）`,
+          locationInfo: `${f.deliveryAddress || '未填寫'}（${f.storageNote || '無備註'}）`,
+          grandTotal: fTotals.grandTotal,
+          summaryText: `${pickedList.join('、') || '未選品項'}（運費 ${fTotals.shippingFee === 0 ? '免運' : '$' + fTotals.shippingFee}）`
+        };
+      }
+
+      orders.unshift(newOrder);
+      saveBackendOrders(orders);
+
+      const modal = document.getElementById('order-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      showToast(`已送出預約（${newOrder.orderId}）`, '🧧');
+    }
+
+    function buildAdminLoginTabHTML() {
+      return `
+        <div class="max-w-md mx-auto my-4 tab-fade-in">
+          <div class="surface-blend rounded-3xl p-6 sm:p-8 space-y-5">
+            <div>
+              <p class="text-xs font-bold text-bando-red uppercase">團隊管理入口</p>
+              <h2 class="font-serif text-2xl font-black text-bando-ink mt-1">總舖師後台登入</h2>
+            </div>
+
+            <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold text-bando-muted mb-1">管理員帳號</label>
+                <input type="text" id="admin-username-input" required placeholder="請輸入帳號"
+                  class="w-full rounded-xl bg-white/90 border border-bando-gold/35 px-3.5 py-2.5 text-sm font-bold text-bando-ink" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-bando-muted mb-1">管理員密碼</label>
+                <input type="password" id="admin-password-input" required placeholder="請輸入密碼"
+                  class="w-full rounded-xl bg-white/90 border border-bando-gold/35 px-3.5 py-2.5 text-sm font-bold text-bando-ink" />
+              </div>
+              <div class="flex items-center justify-between text-xs text-bando-muted pt-1">
+                <span>測試帳密：<code>admin</code> / <code>8888</code></span>
+                <button type="button" onclick="fillDemoAdminCredentials()" class="font-bold text-bando-red hover:underline">填入測試帳密</button>
+              </div>
+              <button type="submit" class="w-full py-3 rounded-xl bg-bando-red hover:bg-bando-darkRed text-white font-serif font-bold text-sm transition">
+                登入後台
+              </button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function fillDemoAdminCredentials() {
+      const u = document.getElementById('admin-username-input');
+      const p = document.getElementById('admin-password-input');
+      if (u) u.value = 'admin';
+      if (p) p.value = '8888';
+    }
+
+    function handleAdminLogin(event) {
+      event.preventDefault();
+      const username = (document.getElementById('admin-username-input')?.value || '').trim();
+      const password = (document.getElementById('admin-password-input')?.value || '').trim();
+      if (username === 'admin' && password === '8888') {
+        appState.isAdminLoggedIn = true;
+        appState.adminUser = '阿水師';
+        saveStateToStorage();
+        renderNavigationAndBadges();
+        renderCurrentTabView();
+        showToast('已登入總舖師後台', '🏮');
+      } else {
+        showToast('帳號或密碼錯誤（admin / 8888）', '⚠️');
+      }
+    }
+
+    function handleAdminLogout() {
+      appState.isAdminLoggedIn = false;
+      appState.adminUser = '';
+      saveStateToStorage();
+      renderNavigationAndBadges();
+      renderCurrentTabView();
+      showToast('已登出後台', '👋');
+    }
+
+    function buildAdminDashboardHTML() {
+      const orders = getBackendOrders();
+      return `
+        <div class="space-y-6 tab-fade-in">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-bando-gold/30">
+            <div>
+              <h2 class="font-serif text-2xl font-black text-bando-ink">接單管理（一桌菜色 + 冷凍宅配）</h2>
+              <p class="text-xs text-bando-muted">目前登入：${escapeHtml(appState.adminUser)}</p>
+            </div>
+            <button type="button" onclick="handleAdminLogout()" class="px-4 py-2 rounded-xl bg-white/80 hover:bg-white border border-bando-ink/15 text-xs font-bold text-bando-ink">
+              登出
+            </button>
+          </div>
+
+          <div class="space-y-4">
+            ${orders.map((order, idx) => {
+              const isFrozenOrder = order.mode === 'frozen';
+              return `
+                <div class="surface-blend rounded-2xl p-5 space-y-2.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-bando-ink/10">
+                    <div class="flex items-center gap-2">
+                      <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${isFrozenOrder ? 'bg-sky-900/10 text-bando-frost' : 'bg-bando-red/10 text-bando-red'}">
+                        ${isFrozenOrder ? '🧊 冷凍宅配' : '🍽️ 一桌菜色'}
+                      </span>
+                      <span class="font-mono text-xs font-bold text-bando-muted">${escapeHtml(order.orderId)}</span>
+                      <span class="font-serif font-bold text-base text-bando-ink">${escapeHtml(order.customerTitle)}</span>
+                    </div>
+                    <select onchange="changeOrderStatus(${idx}, this.value)"
+                      class="rounded-lg bg-white border border-bando-gold/35 px-2.5 py-1 text-xs font-bold">
+                      ${['待確認', '已備料', '已出貨/出車'].map(st => `<option value="${st}" ${order.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div class="text-xs sm:text-sm text-bando-muted space-y-1">
+                    <div><strong class="text-bando-ink">時間／規格：</strong>${escapeHtml(order.scheduleInfo)}</div>
+                    <div><strong class="text-bando-ink">地點／備註：</strong>${escapeHtml(order.locationInfo)}</div>
+                    <div><strong class="text-bando-ink">內容摘要：</strong>${escapeHtml(order.summaryText)}</div>
+                  </div>
+                  <div class="pt-1 font-serif font-black text-lg text-bando-red">$${(order.grandTotal || 0).toLocaleString()}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function changeOrderStatus(index, newStatus) {
+      const orders = getBackendOrders();
+      if (!orders[index]) return;
+      orders[index].status = newStatus;
+      saveBackendOrders(orders);
+      renderCurrentTabView();
+      showToast(`已更新為「${newStatus}」`, '✅');
+    }
+
+    function copyLineSummaryText() {
+      const text = window.currentLineSummaryText || '';
+      if (!text) return;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('已複製確認單文字', '📋');
+      } catch (e) {
+        showToast('複製失敗', '⚠️');
+      } finally {
+        document.body.removeChild(ta);
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(message, icon = '✅') {
+      const toast = document.getElementById('toast-notification');
+      document.getElementById('toast-message').textContent = message;
+      document.getElementById('toast-icon').textContent = icon;
+      toast.classList.remove('opacity-0', '-translate-y-2', 'pointer-events-none');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', '-translate-y-2', 'pointer-events-none');
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadStateFromStorage();
+      loadGameHighScore();
+      appState.activeTab = 'customer_info';
+      renderModeSwitchUI();
+      renderNavigationAndBadges();
+      renderCurrentTabView();
+
+      const closeModal = () => {
+        const modal = document.getElementById('order-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+      document.getElementById('order-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'order-modal') closeModal();
+      });
+      document.getElementById('copy-line-text-btn').addEventListener('click', copyLineSummaryText);
+    });
+  </script>
+</body>
+</html>

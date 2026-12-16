@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>辦桌後台管理系統｜訂單・成本・備料分析</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #161312;
+      color: #ede6dc;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif;
+      line-height: 1.5;
+    }
+
+    /* 登入與註冊畫面 */
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 380px;
+      background: #221c1b;
+      border: 1px solid rgba(200, 164, 109, 0.4);
+      border-radius: 16px;
+      padding: 26px 22px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .seal {
+      width: 32px;
+      height: 32px;
+      border-radius: 7px;
+      background: #9e2a2f;
+      border: 1px solid #c8a46d;
+      color: #fff;
+      font-weight: bold;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #181413;
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+    }
+
+    .auth-tab {
+      background: transparent;
+      border: none;
+      color: #a89b90;
+      padding: 8px;
+      border-radius: 7px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      background: #6e1f23;
+      color: #fff;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      color: #b8aba0;
+      margin-bottom: 4px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(237, 230, 220, 0.18);
+      background: #181413;
+      color: #ede6dc;
+      font-size: 14px;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #c8a46d;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 11px;
+      border-radius: 9px;
+      border: 1px solid #c8a46d;
+      background: #9e2a2f;
+      color: #fff;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-primary:active {
+      background: #7d2024;
+    }
+
+    .btn-secondary {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(200, 164, 109, 0.45);
+      background: #2b2220;
+      color: #ede6dc;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      padding: 5px 9px;
+      border-radius: 6px;
+      border: 1px solid rgba(209, 122, 111, 0.4);
+      background: rgba(158, 42, 47, 0.25);
+      color: #f0a89e;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .msg-box {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #e89b90;
+      min-height: 20px;
+      text-align: center;
+    }
+
+    /* 後台主畫面 */
+    .hidden {
+      display: none !important;
+    }
+
+    .dashboard {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 14px 16px 32px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(237, 230, 220, 0.12);
+      margin-bottom: 16px;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: #b8aba0;
+    }
+
+    /* 關鍵數據卡片 */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: #221c1b;
+      border: 1px solid rgba(237, 230, 220, 0.12);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: #a89b90;
+    }
+
+    .kpi-value {
+      font-size: 20px;
+      font-weight: bold;
+      margin-top: 4px;
+      color: #ede6dc;
+    }
+
+    .kpi-value.profit {
+      color: #8cc493;
+    }
+
+    .kpi-value.accent {
+      color: #e6b873;
+    }
+
+    /* 分頁導覽 */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+    }
+
+    .nav-tab {
+      background: #221c1b;
+      border: 1px solid rgba(237, 230, 220, 0.15);
+      color: #b8aba0;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .nav-tab.active {
+      background: #7a2226;
+      border-color: #c8a46d;
+      color: #fff;
+    }
+
+    /* 區塊面板 */
+    .panel {
+      background: #221c1b;
+      border: 1px solid rgba(237, 230, 220, 0.12);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: bold;
+      color: #e6b873;
+      margin: 0;
+    }
+
+    /* 新增訂單表單列 */
+    .order-form {
+      display: grid;
+      grid-template-columns: 1.4fr 1.6fr 0.8fr auto;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .order-form {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* 表格樣式 */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid rgba(237, 230, 220, 0.1);
+    }
+
+    th {
+      color: #a89b90;
+      font-weight: 600;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 12px;
+      background: rgba(158, 42, 47, 0.35);
+      color: #f2b8ae;
+    }
+
+    .inline-input {
+      width: 82px;
+      padding: 5px 8px;
+      font-size: 13px;
+    }
+
+    /* 食材分析卡片 */
+    .ingredient-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    .ing-card {
+      background: #1b1615;
+      border: 1px solid rgba(200, 164, 109, 0.28);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .ing-name {
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .ing-source {
+      font-size: 11px;
+      color: #a89b90;
+      margin-top: 2px;
+    }
+
+    .ing-amount {
+      font-size: 16px;
+      font-weight: bold;
+      color: #e6b873;
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. 帳號註冊 / 登入區塊 -->
+  <div id="authSection" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="brand-header">
+        <span class="seal">宴</span>
+        <div>
+          <div style="font-weight:bold; font-size:17px;">辦桌總舖師後台</div>
+          <div style="font-size:12px; color:#a89b90;">訂單接收・成本收益・備料分析</div>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button id="tabRegister" class="auth-tab active" type="button">建立新帳號</button>
+        <button id="tabLogin" class="auth-tab" type="button">帳號登入</button>
+      </div>
+
+      <form id="authForm">
+        <div id="nameGroup" class="form-group">
+          <label for="displayName">管理員／總舖師名稱</label>
+          <input id="displayName" type="text" placeholder="例如：阿明總舖師" />
+        </div>
+        <div class="form-group">
+          <label for="username">登入帳號</label>
+          <input id="username" type="text" placeholder="請輸入英文或數字帳號" required />
+        </div>
+        <div class="form-group">
+          <label for="password">登入密碼</label>
+          <input id="password" type="password" placeholder="請輸入密碼" required />
+        </div>
+        <button id="authSubmitBtn" class="btn-primary" type="submit">建立帳號並進入後台</button>
+        <div id="authMsg" class="msg-box"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. 後台管理主畫面 -->
+  <div id="dashboardSection" class="dashboard hidden">
+    <header class="topbar">
+      <div class="brand-header" style="margin:0;">
+        <span class="seal">宴</span>
+        <div>
+          <div style="font-weight:bold; font-size:16px;">辦桌後台管理中心</div>
+          <div style="font-size:12px; color:#a89b90;">即時營運與廚房備料試算</div>
+        </div>
+      </div>
+      <div class="user-info">
+        <span>登入者：<strong id="currentUserLabel" style="color:#ede6dc;"></strong></span>
+        <button id="logoutBtn" class="btn-secondary" type="button">登出</button>
+      </div>
+    </header>
+
+    <!-- 關鍵指標 KPI -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">接收訂單總筆數</div>
+        <div id="kpiOrders" class="kpi-value accent">0 筆</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">總出菜份數</div>
+        <div id="kpiPortions" class="kpi-value">0 份</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">預估總營收</div>
+        <div id="kpiRevenue" class="kpi-value">$0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">食材總成本</div>
+        <div id="kpiCost" class="kpi-value">$0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">預估淨收益（毛利）</div>
+        <div id="kpiProfit" class="kpi-value profit">$0</div>
+      </div>
+    </section>
+
+    <!-- 功能分頁 -->
+    <nav class="nav-tabs">
+      <button class="nav-tab active" data-tab="ordersTab" type="button">1. 接收訂單管理</button>
+      <button class="nav-tab" data-tab="financeTab" type="button">2. 菜色成本與收益</button>
+      <button class="nav-tab" data-tab="ingredientsTab" type="button">3. 採購食材分析</button>
+    </nav>
+
+    <!-- 分頁一：接收訂單管理 -->
+    <section id="ordersTab" class="tab-content">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">新增／接收訂單</h2>
+          <div style="display:flex; gap:6px;">
+            <button id="simulateOrderBtn" class="btn-secondary" type="button">+ 模擬接收一筆訂單</button>
+            <button id="clearOrdersBtn" class="btn-danger" type="button">清空訂單</button>
+          </div>
+        </div>
+
+        <form id="newOrderForm" class="order-form">
+          <input id="customerInput" type="text" placeholder="訂購客戶／桌號（如：林府喜宴）" required />
+          <select id="dishSelect"></select>
+          <input id="qtyInput" type="number" min="1" max="100" value="1" placeholder="份數" required />
+          <button class="btn-primary" type="submit">接收訂單</button>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>訂單編號</th>
+                <th>客戶／桌號</th>
+                <th>訂購菜色</th>
+                <th>份數</th>
+                <th>單筆營收</th>
+                <th>單筆收益</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 分頁二：菜色成本與收益計算 -->
+    <section id="financeTab" class="tab-content hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">各道菜色成本、售價與收益分析（可直接修改金額）</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>辦桌菜色</th>
+                <th>單份售價 ($)</th>
+                <th>單份成本 ($)</th>
+                <th>單份毛利</th>
+                <th>毛利率</th>
+                <th>已接單份數</th>
+                <th>累計總收益</th>
+              </tr>
+            </thead>
+            <tbody id="financeTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 分頁三：所需食材採購分析 -->
+    <section id="ingredientsTab" class="tab-content hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">依據目前訂單自動換算：總採購食材清單</h2>
+          <span style="font-size:12px; color:#a89b90;">會隨訂單數量即時加總更新</span>
+        </div>
+        <div id="ingredientContainer" class="ingredient-grid"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // 預設辦桌菜色、成本與每份所需食材配方
+    var DEFAULT_DISHES = [
+      {
+        id: 'lobster',
+        name: '🦞 龍蝦沙拉冷盤',
+        price: 1600,
+        cost: 880,
+        recipe: [
+          { name: '鮮活大龍蝦', qty: 1, unit: '尾' },
+          { name: '美乃滋沙拉醬', qty: 120, unit: '克' },
+          { name: '結球萵苣', qty: 200, unit: '克' }
+        ]
+      },
+      {
+        id: 'buddha',
+        name: '🍲 御品佛跳牆',
+        price: 1800,
+        cost: 950,
+        recipe: [
+          { name: '北海道乾干貝', qty: 60, unit: '克' },
+          { name: '排骨酥', qty: 300, unit: '克' },
+          { name: '大甲芋頭', qty: 250, unit: '克' },
+          { name: '埔里乾香菇', qty: 50, unit: '克' }
+        ]
+      },
+      {
+        id: 'crab',
+        name: '🦀 紅蟳米糕',
+        price: 1400,
+        cost: 720,
+        recipe: [
+          { name: '鮮活紅蟳', qty: 2, unit: '隻' },
+          { name: '長糯米', qty: 600, unit: '克' },
+          { name: '埔里乾香菇', qty: 40, unit: '克' }
+        ]
+      },
+      {
+        id: 'pork',
+        name: '🍖 筍乾封肉',
+        price: 950,
+        cost: 430,
+        recipe: [
+          { name: '帶皮五花肉', qty: 900, unit: '克' },
+          { name: '古早味筍乾', qty: 350, unit: '克' }
+        ]
+      },
+      {
+        id: 'mullet',
+        name: '🍱 炙燒烏魚子',
+        price: 1300,
+        cost: 740,
+        recipe: [
+          { name: '野生烏魚子', qty: 1, unit: '片' },
+          { name: '白蘿蔔', qty: 150, unit: '克' },
+          { name: '青蒜苗', qty: 80, unit: '克' }
+        ]
+      },
+      {
+        id: 'sweet',
+        name: '🍡 花好月圓湯圓',
+        price: 450,
+        cost: 150,
+        recipe: [
+          { name: '紅白小湯圓', qty: 500, unit: '克' },
+          { name: '古早味花生粉', qty: 100, unit: '克' }
+        ]
+      }
+    ];
+
+    var STORAGE_KEYS = {
+      USERS: 'bando_admin_users',
+      CURRENT_USER: 'bando_admin_current_user',
+      DISHES: 'bando_admin_dishes',
+      ORDERS: 'bando_admin_orders'
+    };
+
+    var authMode = 'register'; // 'register' | 'login'
+    var dishes = JSON.parse(localStorage.getItem(STORAGE_KEYS.DISHES)) || DEFAULT_DISHES;
+    var orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS)) || [
+      { id: 'ORD-1001', customer: '陳府歸寧宴（主桌）', dishId: 'buddha', qty: 2 },
+      { id: 'ORD-1002', customer: '王先生壽宴', dishId: 'lobster', qty: 3 },
+      { id: 'ORD-1003', customer: '李府喜宴', dishId: 'crab', qty: 2 }
+    ];
+
+    // DOM 參照
+    var authSection = document.getElementById('authSection');
+    var dashboardSection = document.getElementById('dashboardSection');
+    var tabRegister = document.getElementById('tabRegister');
+    var tabLogin = document.getElementById('tabLogin');
+    var nameGroup = document.getElementById('nameGroup');
+    var authSubmitBtn = document.getElementById('authSubmitBtn');
+    var authMsg = document.getElementById('authMsg');
+    var authForm = document.getElementById('authForm');
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEYS.DISHES, JSON.stringify(dishes));
+      localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(orders));
+    }
+
+    // 切換註冊／登入頁籤
+    function setAuthMode(mode) {
+      authMode = mode;
+      authMsg.textContent = '';
+      if (mode === 'register') {
+        tabRegister.classList.add('active');
+        tabLogin.classList.remove('active');
+        nameGroup.classList.remove('hidden');
+        authSubmitBtn.textContent = '建立帳號並進入後台';
+      } else {
+        tabLogin.classList.add('active');
+        tabRegister.classList.remove('active');
+        nameGroup.classList.add('hidden');
+        authSubmitBtn.textContent = '登入後台';
+      }
+    }
+
+    tabRegister.addEventListener('click', function () { setAuthMode('register'); });
+    tabLogin.addEventListener('click', function () { setAuthMode('login'); });
+
+    // 處理建立帳號與登入
+    authForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var displayName = document.getElementById('displayName').value.trim();
+      var username = document.getElementById('username').value.trim();
+      var password = document.getElementById('password').value.trim();
+
+      if (!username || !password) {
+        authMsg.textContent = '請輸入帳號與密碼';
+        return;
+      }
+
+      var users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS)) || [];
+
+      if (authMode === 'register') {
+        if (!displayName) {
+          authMsg.textContent = '請輸入管理員／總舖師名稱';
+          return;
+        }
+        var exists = users.some(function (u) { return u.username === username; });
+        if (exists) {
+          authMsg.textContent = '此帳號已被建立，請直接切換至「帳號登入」';
+          return;
+        }
+        var newUser = { displayName: displayName, username: username, password: password };
+        users.push(newUser);
+        localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+        localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(newUser));
+        enterDashboard(newUser);
+      } else {
+        var found = users.find(function (u) {
+          return u.username === username && u.password === password;
+        });
+        if (!found) {
+          authMsg.textContent = '帳號或密碼錯誤，請重新確認';
+          return;
+        }
+        localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(found));
+        enterDashboard(found);
+      }
+    });
+
+    function enterDashboard(user) {
+      document.getElementById('currentUserLabel').textContent = user.displayName + ' (' + user.username + ')';
+      authSection.classList.add('hidden');
+      dashboardSection.classList.remove('hidden');
+      renderAll();
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', function () {
+      localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
+      dashboardSection.classList.add('hidden');
+      authSection.classList.remove('hidden');
+      setAuthMode('login');
+    });
+
+    // 頁面分頁切換
+    var navTabs = document.querySelectorAll('.nav-tab');
+    for (var i = 0; i < navTabs.length; i++) {
+      navTabs[i].addEventListener('click', function () {
+        for (var j = 0; j < navTabs.length; j++) {
+          navTabs[j].classList.remove('active');
+        }
+        this.classList.add('active');
+        var target = this.getAttribute('data-tab');
+        var contents = document.querySelectorAll('.tab-content');
+        for (var k = 0; k < contents.length; k++) {
+          contents[k].classList.add('hidden');
+        }
+        document.getElementById(target).classList.remove('hidden');
+      });
+    }
+
+    function getDishById(id) {
+      return dishes.find(function (d) { return d.id === id; }) || dishes[0];
+    }
+
+    // 渲染所有數據與表格
+    function renderAll() {
+      renderDishOptions();
+      renderKPIAndOrders();
+      renderFinanceTable();
+      renderIngredients();
+    }
+
+    function renderDishOptions() {
+      var select = document.getElementById('dishSelect');
+      var currentVal = select.value;
+      select.innerHTML = '';
+      dishes.forEach(function (d) {
+        var opt = document.createElement('option');
+        opt.value = d.id;
+        opt.textContent = d.name + '（售價 $' + d.price + '）';
+        select.appendChild(opt);
+      });
+      if (currentVal) select.value = currentVal;
+    }
+
+    function renderKPIAndOrders() {
+      var totalOrders = orders.length;
+      var totalPortions = 0;
+      var totalRevenue = 0;
+      var totalCost = 0;
+
+      var tbody = document.getElementById('ordersTableBody');
+      tbody.innerHTML = '';
+
+      orders.forEach(function (ord, idx) {
+        var dish = getDishById(ord.dishId);
+        var rev = dish.price * ord.qty;
+        var cst = dish.cost * ord.qty;
+        var prof = rev - cst;
+
+        totalPortions += ord.qty;
+        totalRevenue += rev;
+        totalCost += cst;
+
+        var tr = document.createElement('tr');
+        tr.innerHTML =
+          '<td><span class="badge">' + ord.id + '</span></td>' +
+          '<td>' + ord.customer + '</td>' +
+          '<td>' + dish.name + '</td>' +
+          '<td>' + ord.qty + ' 份</td>' +
+          '<td>$' + rev.toLocaleString() + '</td>' +
+          '<td style="color:#8cc493; font-weight:bold;">+$' + prof.toLocaleString() + '</td>' +
+          '<td><button class="btn-danger" data-del="' + idx + '" type="button">刪除</button></td>';
+        tbody.appendChild(tr);
+      });
+
+      if (orders.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#a89b90;">目前尚未接收到任何訂單</td></tr>';
+      }
+
+      document.getElementById('kpiOrders').textContent = totalOrders + ' 筆';
+      document.getElementById('kpiPortions').textContent = totalPortions + ' 份';
+      document.getElementById('kpiRevenue').textContent = '$' + totalRevenue.toLocaleString();
+      document.getElementById('kpiCost').textContent = '$' + totalCost.toLocaleString();
+      document.getElementById('kpiProfit').textContent = '$' + (totalRevenue - totalCost).toLocaleString();
+
+      // 綁定刪除訂單按鈕
+      var delBtns = tbody.querySelectorAll('[data-del]');
+      for (var i = 0; i < delBtns.length; i++) {
+        delBtns[i].addEventListener('click', function () {
+          var index = parseInt(this.getAttribute('data-del'), 10);
+          orders.splice(index, 1);
+          saveData();
+          renderAll();
+        });
+      }
+    }
+
+    function renderFinanceTable() {
+      var tbody = document.getElementById('financeTableBody');
+      tbody.innerHTML = '';
+
+      dishes.forEach(function (dish, idx) {
+        var soldQty = 0;
+        orders.forEach(function (ord) {
+          if (ord.dishId === dish.id) soldQty += ord.qty;
+        });
+
+        var unitProfit = dish.price - dish.cost;
+        var margin = dish.price > 0 ? Math.round((unitProfit / dish.price) * 100) : 0;
+        var totalDishProfit = unitProfit * soldQty;
+
+        var tr = document.createElement('tr');
+        tr.innerHTML =
+          '<td style="font-weight:bold;">' + dish.name + '</td>' +
+          '<td><input class="inline-input" type="number" min="0" value="' + dish.price + '" data-price="' + idx + '" /></td>' +
+          '<td><input class="inline-input" type="number" min="0" value="' + dish.cost + '" data-cost="' + idx + '" /></td>' +
+          '<td style="color:#8cc493;">$' + unitProfit.toLocaleString() + '</td>' +
+          '<td>' + margin + '%</td>' +
+          '<td>' + soldQty + ' 份</td>' +
+          '<td style="color:#e6b873; font-weight:bold;">$' + totalDishProfit.toLocaleString() + '</td>';
+        tbody.appendChild(tr);
+      });
+
+      // 監聽售價或成本修改
+      var priceInputs = tbody.querySelectorAll('[data-price]');
+      for (var i = 0; i < priceInputs.length; i++) {
+        priceInputs[i].addEventListener('change', function () {
+          var idx = parseInt(this.getAttribute('data-price'), 10);
+          dishes[idx].price = Math.max(0, parseInt(this.value, 10) || 0);
+          saveData();
+          renderAll();
+        });
+      }
+
+      var costInputs = tbody.querySelectorAll('[data-cost]');
+      for (var j = 0; j < costInputs.length; j++) {
+        costInputs[j].addEventListener('change', function () {
+          var idx = parseInt(this.getAttribute('data-cost'), 10);
+          dishes[idx].cost = Math.max(0, parseInt(this.value, 10) || 0);
+          saveData();
+          renderAll();
+        });
+      }
+    }
+
+    function renderIngredients() {
+      var container = document.getElementById('ingredientContainer');
+      container.innerHTML = '';
+
+      var summary = {}; // { '鮮活大龍蝦': { qty: 0, unit: '尾', dishes: Set } }
+
+      orders.forEach(function (ord) {
+        var dish = getDishById(ord.dishId);
+        dish.recipe.forEach(function (item) {
+          if (!summary[item.name]) {
+            summary[item.name] = { qty: 0, unit: item.unit, dishes: {} };
+          }
+          summary[item.name].qty += item.qty * ord.qty;
+          summary[item.name].dishes[dish.name] = true;
+        });
+      });
+
+      var keys = Object.keys(summary);
+      if (keys.length === 0) {
+        container.innerHTML = '<div style="color:#a89b90; font-size:14px;">目前無訂單，尚無需採購食材。</div>';
+        return;
+      }
+
+      keys.forEach(function (name) {
+        var info = summary[name];
+        var usedBy = Object.keys(info.dishes).join('、');
+        var displayQty = info.qty;
+        var displayUnit = info.unit;
+
+        // 超過 1000 克自動換算成公斤方便採買
+        if (displayUnit === '克' && displayQty >= 1000) {
+          displayQty = (displayQty / 1000).toFixed(2);
+          displayUnit = '公斤';
+        }
+
+        var card = document.createElement('div');
+        card.className = 'ing-card';
+        card.innerHTML =
+          '<div>' +
+            '<div class="ing-name">' + name + '</div>' +
+            '<div class="ing-source">用於：' + usedBy + '</div>' +
+          '</div>' +
+          '<div class="ing-amount">' + displayQty + ' ' + displayUnit + '</div>';
+        container.appendChild(card);
+      });
+    }
+
+    // 新增訂單表單
+    document.getElementById('newOrderForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var customer = document.getElementById('customerInput').value.trim();
+      var dishId = document.getElementById('dishSelect').value;
+      var qty = Math.max(1, parseInt(document.getElementById('qtyInput').value, 10) || 1);
+
+      orders.unshift({
+        id: 'ORD-' + Math.floor(1000 + Math.random() * 9000),
+        customer: customer,
+        dishId: dishId,
+        qty: qty
+      });
+
+      document.getElementById('customerInput').value = '';
+      document.getElementById('qtyInput').value = '1';
+      saveData();
+      renderAll();
+    });
+
+    // 模擬接收外部訂單按鈕
+    document.getElementById('simulateOrderBtn').addEventListener('click', function () {
+      var sampleCustomers = ['張府文定宴', '林董事長春酒', '黃家滿月酒', '周氏宗親聚餐', '吳府喬遷宴'];
+      var randomCustomer = sampleCustomers[Math.floor(Math.random() * sampleCustomers.length)];
+      var randomDish = dishes[Math.floor(Math.random() * dishes.length)];
+      var randomQty = Math.floor(Math.random() * 4) + 1;
+
+      orders.unshift({
+        id: 'ORD-' + Math.floor(1000 + Math.random() * 9000),
+        customer: randomCustomer,
+        dishId: randomDish.id,
+        qty: randomQty
+      });
+      saveData();
+      renderAll();
+    });
+
+    // 清空訂單
+    document.getElementById('clearOrdersBtn').addEventListener('click', function () {
+      orders = [];
+      saveData();
+      renderAll();
+    });
+
+    // 啟動檢查：若已有登入紀錄直接進入後台
+    var savedUser = JSON.parse(localStorage.getItem(STORAGE_KEYS.CURRENT_USER));
+    if (savedUser) {
+      enterDashboard(savedUser);
+    } else {
+      var existingUsers = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS)) || [];
+      setAuthMode(existingUsers.length > 0 ? 'login' : 'register');
+    }
+  </script>
+</body>
+</html>

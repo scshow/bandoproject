@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>家家藝術外燴團隊｜辦出一場盛宴，捉住你的胃</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="game.js" defer></script>
+  <script src="app.js" defer></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body class="font-sans antialiased selection:bg-bando-red selection:text-white pb-28">
+
+  <!-- 頂部辦桌棚架與品牌橫幅 -->
+  <header class="relative overflow-hidden bg-gradient-to-b from-bando-deepRed via-bando-red to-bando-darkRed text-amber-50">
+    <div id="top-bangs-trim" class="h-3.5 w-full bando-awning-soft"></div>
+
+    <!-- 左側 Logo 按鈕（點擊跳轉後台登入） -->
+    <div class="absolute top-4 sm:top-5 left-3 sm:left-8 z-20 pointer-events-auto flex items-center gap-3 sm:gap-4">
+      <button
+        type="button"
+        onclick="switchTab('admin_login')"
+        aria-label="前往後台登入"
+        class="w-24 h-24 sm:w-32 sm:h-32 overflow-hidden cursor-pointer shrink-0"
+      >
+        <img src="Logo.png" alt="家家藝術外燴團隊 Logo" class="w-full h-full object-contain" />
+      </button>
+    </div>
+
+    <!-- 右側紅棚圖片 -->
+    <div class="hidden lg:flex items-end justify-end absolute top-3.5 bottom-0 right-24 xl:right-28 z-10 pointer-events-none">
+      <img
+        src="紅棚.png"
+        alt="辦桌紅棚餐檯示意圖"
+        class="h-full w-auto max-w-[230px] xl:max-w-[280px] object-contain object-bottom shrink-0"
+      />
+    </div>
+
+    <!-- 右側燈籠 -->
+    <div class="hidden md:block absolute top-5 right-6 lg:right-8 lantern-sway pointer-events-none opacity-90 z-10">
+      <svg width="64" height="96" viewBox="0 0 60 95" fill="none">
+        <line x1="30" y1="0" x2="30" y2="14" stroke="#E8C568" stroke-width="2"/>
+        <rect x="21" y="13" width="18" height="5" rx="2" fill="#E8C568"/>
+        <ellipse cx="30" cy="42" rx="20" ry="24" fill="#A81C24" stroke="#E8C568" stroke-width="1.8"/>
+        <rect x="22" y="66" width="16" height="4.5" rx="1.5" fill="#E8C568"/>
+        <line x1="30" y1="70" x2="30" y2="88" stroke="#E8C568" stroke-width="1.8"/>
+        <text x="30" y="47" text-anchor="middle" fill="#FDE68A" font-family="Noto Serif TC, serif" font-weight="900" font-size="15">宴會</text>
+      </svg>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-28 sm:px-40 lg:pl-44 lg:pr-72 pt-5 pb-6 text-center">
+      <p class="text-xs sm:text-sm tracking-widest text-amber-200/90 font-medium mb-1.5">
+        古早味手路菜・現場辦桌與急速冷凍宅配
+      </p>
+      <h1
+        class="font-serif text-2xl sm:text-4xl font-black tracking-wider text-white cursor-pointer"
+        onclick="switchTab('team_intro')"
+        title="點擊返回團隊介紹"
+      >
+        家家藝術外燴團隊
+      </h1>
+
+      <!-- 雙模式切換器 -->
+      <div class="mt-4 inline-flex items-center p-1 rounded-2xl bg-bando-deepRed/90 border border-bando-lightGold/50 shadow-inner">
+        <button type="button" id="mode-btn-banquet" onclick="switchServiceMode('banquet')"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-serif font-bold transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
+          <span>🍽️</span>
+          <span>訂購一桌菜色</span>
+        </button>
+        <button type="button" id="mode-btn-frozen" onclick="switchServiceMode('frozen')"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-serif font-bold transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
+          <span>🧊</span>
+          <span>冷凍宅配服務</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 頂部固定導覽列（劉海：在團隊介紹時隱藏，選擇一桌好料或冷凍宅配時顯示） -->
+  <nav id="top-nav-bar" class="sticky top-0 z-40 bg-bando-canvas/95 backdrop-blur-md border-b border-bando-gold/30">
+    <div class="max-w-7xl mx-auto px-2 sm:px-6 py-2 flex items-center justify-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar">
+      <div id="main-tab-bar" class="flex items-center justify-center gap-2 sm:gap-3 shrink-0"></div>
+
+      <a href="https://line.me/R/ti/p/@630skwna"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="加 LINE 詢價／搶優惠"
+        title="家家藝術外燴官方 LINE：一對一詢價排檔期、調整菜色/桌數，還能搶冷凍年菜與限時優惠！"
+        class="h-10 px-5 sm:px-6 rounded-xl bg-[#06C755] hover:bg-[#05b34c] text-white transition flex items-center justify-center gap-1.5 shrink-0 shadow-xs text-xs sm:text-sm font-bold whitespace-nowrap"
+      >
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63.349 0 .631.285.631.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/>
+        </svg>
+        <span>加 LINE 詢價</span>
+      </a>
+
+      <button type="button" onclick="generateOrderModal()"
+        class="h-10 px-3 sm:px-4 rounded-xl bg-bando-red hover:bg-bando-darkRed text-white text-[11px] sm:text-sm font-bold transition flex items-center justify-center gap-1 whitespace-nowrap shrink-0 cursor-pointer">
+        <span>📜</span>
+        <span id="nav-progress-text">確認單</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 主視圖渲染區 -->
+  <main id="app-view-container" class="max-w-7xl mx-auto px-4 sm:px-6 mt-7"></main>
+
+
+<!-- 右下角精簡圓形按鈕（進入小遊戲，不遮擋後方內容） -->
+ 
+  <div class="fixed bottom-4 right-4 z-40">
+    <button
+      type="button"
+      onclick="switchTab('mini_game')"
+      class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-bando-deepRed hover:bg-bando-red text-bando-lightGold shadow-xl border-2 border-bando-lightGold/80 transition active:scale-95 flex flex-col items-center justify-center cursor-pointer"
+    >
+      <span class="text-[15px] font-serif font-bold text-white mt-1.5 leading-none">小遊戲🎮</span>
+    </button>
+  </div>
+  
+
+  <!-- 確認單彈窗 -->
+  <div id="order-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto">
+    <div class="bg-bando-canvas w-full max-w-2xl rounded-3xl shadow-2xl border border-bando-gold/50 overflow-hidden my-auto" id="print-area">
+      <div class="h-3 w-full bando-awning-soft"></div>
+      <div class="bg-bando-red text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <h3 id="order-modal-title" class="font-serif text-xl font-black tracking-wide">家家藝術外燴團隊｜訂單確認單</h3>
+          <p id="order-modal-subtitle" class="text-xs text-amber-100/85">詳細資訊與金額試算</p>
+        </div>
+        <button type="button" id="close-modal-btn" class="no-print w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-base font-bold transition shrink-0 cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5 max-h-[74vh] overflow-y-auto" id="modal-content-body"></div>
+
+      <div class="no-print bg-bando-paper border-t border-bando-gold/25 px-6 py-4 flex flex-wrap items-center justify-between gap-2.5">
+        <button type="button" onclick="submitOrderToBackend()"
+          class="flex-1 min-w-[170px] py-3 px-4 rounded-xl bg-bando-red hover:bg-bando-darkRed text-white font-bold text-sm transition flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer">
+          <span>🧧</span>
+          <span>送出預約給團隊</span>
+        </button>
+        <button type="button" id="copy-line-text-btn"
+          class="flex-1 min-w-[160px] py-3 px-4 rounded-xl bg-bando-jade hover:bg-emerald-800 text-white font-bold text-sm transition flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer">
+          <span>📋</span>
+          <span>複製文字</span>
+        </button>
+        <button type="button" onclick="window.print()"
+          class="py-3 px-4 rounded-xl bg-white hover:bg-amber-50 text-bando-ink border border-bando-gold/40 font-bold text-sm transition whitespace-nowrap cursor-pointer">
+          <span>🖨️ 列印</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 輕量提示框 -->
+  <div id="toast-notification" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2 whitespace-nowrap">
+    <div class="bg-bando-ink/95 text-amber-100 border border-bando-gold/50 px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 text-xs sm:text-sm font-bold">
+      <span id="toast-icon">✅</span>
+      <span id="toast-message">已更新</span>
+    </div>
+  </div>
+</body>
+</html>

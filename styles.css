@@ -1,0 +1,84 @@
+body {
+  background-color: #FBF8F3;
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(197, 155, 39, 0.06) 0%, transparent 45%),
+    radial-gradient(circle at 82% 24%, rgba(168, 28, 36, 0.05) 0%, transparent 45%),
+    linear-gradient(180deg, rgba(251, 248, 243, 0.88) 0%, rgba(246, 240, 230, 0.96) 100%);
+  background-attachment: fixed;
+  color: #2A1A14;
+}
+
+.bando-awning-soft {
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(168, 28, 36, 0.88) 0px,
+    rgba(168, 28, 36, 0.88) 28px,
+    rgba(251, 248, 243, 0.92) 28px,
+    rgba(251, 248, 243, 0.92) 56px
+  );
+}
+
+@keyframes sway {
+  0%, 100% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(2.5deg); }
+}
+.lantern-sway {
+  transform-origin: top center;
+  animation: sway 4.2s ease-in-out infinite;
+}
+
+.surface-blend {
+  background: rgba(255, 253, 249, 0.86);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(197, 155, 39, 0.28);
+}
+
+.surface-subtle {
+  background: rgba(246, 240, 230, 0.78);
+  border: 1px solid rgba(42, 26, 20, 0.08);
+}
+
+/* 3D 菜色展示舞台 */
+.dish-3d-stage {
+  perspective: 1050px;
+  touch-action: none;
+  cursor: grab;
+}
+.dish-3d-stage:active {
+  cursor: grabbing;
+}
+.dish-3d-object {
+  transform-style: preserve-3d;
+  transition: none;
+}
+.dish-3d-object.is-resetting {
+  transition: none;
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* 切換時不加位移或淡入動畫，直接顯示 */
+.tab-fade-in {
+  animation: none;
+}
+
+@media print {
+  body * { visibility: hidden; }
+  #print-area, #print-area * { visibility: visible; }
+  #print-area {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    background: white !important;
+  }
+  .no-print { display: none !important; }
+}
+
+/* 放大右側菜品 3D 展示台內的模型畫面 */
+canvas {
+  transform: scale(1.20);
+  transform-origin: center center;
+}
+
